@@ -3,11 +3,14 @@
   import ModuleOptions from '../lib/ModuleOptions.svelte';
   import { modulesState } from '../lib/modules.svelte';
   import { plusState } from '../lib/plus.svelte';
-  import { confirmState, nav } from '../lib/state.svelte';
+  import { accountsState, confirmState, nav } from '../lib/state.svelte';
   import Switch from '../lib/Switch.svelte';
   import type { ModuleView } from '../lib/types';
 
   const LONGEST = 2000;
+  // What the server gives if its owner hasn't changed it. Its own numbers are shown once it has said them.
+  const FREE = 3;
+  const WITH_PLUS = 30;
   const IDEAS = [
     'Make my critical hits green and bigger',
     'A combo counter that grows with every hit',
@@ -21,6 +24,8 @@
   let seconds = $state(0);
 
   const member = $derived(plusState.view.member);
+  const me = $derived(plusState.view.me);
+  const player = $derived(accountsState.active);
   const view = $derived(modulesState.view);
   const current = $derived(modulesState.current);
   const working = $derived(modulesState.working);
@@ -28,9 +33,11 @@
   const allowance = $derived(view.allowance);
   const offline = $derived(allowance?.ready === false);
   const empty = $derived(allowance?.ready === true && allowance.left === 0);
+  const locked = $derived(view.modules.filter((one) => one.locked).length);
 
   $effect(() => {
-    if (nav.page === 'create' && member) void modulesState.check();
+    // Somebody else, or somebody who has just got Potent+, has other requests.
+    if (nav.page === 'create' && me && member !== undefined) void modulesState.check();
   });
 
   $effect(() => {
@@ -77,12 +84,17 @@
       <span class="faint small">
         {#if offline}The AI isn't online yet.
         {:else if empty}You have used all requests. Each one comes back 30 days after you used it.
-        {:else if allowance}{allowance.left} of {allowance.most} requests left
+        {:else if allowance}{allowance.left} of {allowance.most} {allowance.plus ? '' : 'free '}requests left
+        {:else if !member}{FREE} free requests every 30 days
         {/if}
       </span>
-      <button class="primary with-icon" onclick={send} disabled={!!working || !text.trim() || offline || empty}>
-        <Icon name="wand" size={16} /> {action}
-      </button>
+      {#if player}
+        <button class="primary with-icon" onclick={send} disabled={!!working || !text.trim() || offline || empty}>
+          <Icon name="wand" size={16} /> {action}
+        </button>
+      {:else}
+        <button class="primary" onclick={() => (accountsState.dialogOpen = true)}>Sign in first</button>
+      {/if}
     </div>
   </div>
   {#if working}
@@ -100,135 +112,90 @@
 
 <div class="page">
   <div class="page-inner">
-    {#if !member}
-      <section class="gate">
-        <span class="eyebrow">Potent+</span>
-        <h1>Make the game <b>yours</b></h1>
-        <p class="big muted">Say what you want to have. The AI builds a module from it, and seconds after it's done it runs in your game, without a restart and on every version.</p>
-        <ul>
-          {#each IDEAS as idea (idea)}<li>{idea}</li>{/each}
-        </ul>
-        <p class="muted">Modules change how things look, what's on your screen, and sounds. They send nothing to servers and give no advantage.</p>
-        {#if view.modules.length > 0}
-          <p class="note">Your {view.modules.length === 1 ? 'module is' : `${view.modules.length} modules are`} kept here, and back in the game as soon as you have Potent+ again.</p>
-        {/if}
-        <button class="primary buy" onclick={() => nav.show('plus')}>See Potent+</button>
-      </section>
-    {:else}
-      <div class="desk">
-        <aside>
-          <button class={['new with-icon', { active: !current }]} onclick={() => show(null)}><Icon name="plus" size={16} /> New module</button>
-          {#each view.modules as one (one.id)}
-            <div class={['entry', { active: current?.id === one.id }]}>
-              <button class="pick" onclick={() => show(one.id)} aria-current={current?.id === one.id ? 'true' : undefined}>
-                <strong>{one.name}</strong>
-                <span class="faint small">{one.on ? 'In your game' : 'Off'}</span>
-              </button>
+    <div class="desk">
+      <aside>
+        <button class={['new with-icon', { active: !current }]} onclick={() => show(null)}><Icon name="plus" size={16} /> New module</button>
+        {#each view.modules as one (one.id)}
+          <div class={['entry', { active: current?.id === one.id }]}>
+            <button class="pick" onclick={() => show(one.id)} aria-current={current?.id === one.id ? 'true' : undefined}>
+              <strong>{one.name}</strong>
+              <span class="faint small">{one.locked ? 'Needs Potent+' : one.on ? 'In your game' : 'Off'}</span>
+            </button>
+            {#if one.locked}
+              <span class="faint" title="It was made with Potent+"><Icon name="lock" size={16} /></span>
+            {:else}
               <Switch label={one.name} checked={one.on} onchange={(on) => modulesState.change(one.id, { do: 'switch', on })} />
-            </div>
-          {/each}
-        </aside>
+            {/if}
+          </div>
+        {/each}
+        {#if !member}
+          <div class="more">
+            <strong>{WITH_PLUS} requests with Potent+</strong>
+            <p class="muted small">
+              {#if locked > 0}
+                {locked === 1 ? 'One module was made with Potent+. It waits' : `${locked} modules were made with Potent+. They wait`} here until you have it again.
+              {:else}
+                Every 30 days, in place of {FREE}. What you make with Potent+ works for as long as you have it.
+              {/if}
+            </p>
+            <button onclick={() => nav.show('plus')}>See Potent+</button>
+          </div>
+        {/if}
+      </aside>
 
-        <div class="main">
-          {#if current}
-            <section class="panel">
-              <header>
-                <div>
-                  <h2>{current.name}</h2>
-                  <p class="muted">{current.about}</p>
-                </div>
-                <div class="tools">
-                  {#if current.can_undo}
-                    <button class="with-icon" onclick={() => modulesState.change(current.id, { do: 'undo' })} disabled={here}>
-                      <Icon name="undo" size={16} /> Undo last change
-                    </button>
-                  {/if}
-                  <button class="with-icon" onclick={() => remove(current)} disabled={here}><Icon name="trash" size={16} /> Delete</button>
-                </div>
-              </header>
-              {#if current.options.length > 0}<ModuleOptions module={current} />{/if}
-            </section>
-            <section class="panel talk">
-              <ul class="wishes">
-                {#each current.wishes as wish, i (i)}<li class="wish">{wish}</li>{/each}
-              </ul>
-              {#if current.says}<p class="says">{current.says}</p>{/if}
-              {@render composer('What should be different?', 'Change it')}
-            </section>
-          {:else}
-            <section class="panel first">
-              <h1 class="page-title">What do you <b>want to have?</b></h1>
-              <p class="muted">
-                Colours, particles, things on your screen, sounds, messages for yourself, and the settings of Potent Client. It works in the game right away. What
-                sends something to a server or gives an advantage isn't possible.
-              </p>
-              {@render composer('Make my critical hits green and bigger', 'Make it')}
-              <div class="ideas">
-                {#each IDEAS as idea (idea)}<button onclick={() => (text = idea)} disabled={here}>{idea}</button>{/each}
+      <div class="main">
+        {#if current}
+          <section class="panel">
+            <header>
+              <div>
+                <h2>{current.name}</h2>
+                <p class="muted">{current.about}</p>
               </div>
-              <p class="faint small">What you write goes through our server to the AI, which is Claude by Anthropic. Don't write anything private.</p>
-            </section>
-          {/if}
-        </div>
+              <div class="tools">
+                {#if current.can_undo}
+                  <button class="with-icon" onclick={() => modulesState.change(current.id, { do: 'undo' })} disabled={here}>
+                    <Icon name="undo" size={16} /> Undo last change
+                  </button>
+                {/if}
+                <button class="with-icon" onclick={() => remove(current)} disabled={here}><Icon name="trash" size={16} /> Delete</button>
+              </div>
+            </header>
+            {#if current.options.length > 0 && !current.locked}<ModuleOptions module={current} />{/if}
+          </section>
+          <section class="panel talk">
+            <ul class="wishes">
+              {#each current.wishes as wish, i (i)}<li class="wish">{wish}</li>{/each}
+            </ul>
+            {#if current.says}<p class="says">{current.says}</p>{/if}
+            {#if current.locked}
+              <p class="note">
+                This module was made with Potent+, so it isn't in your game right now. It works again as soon as you have Potent+.
+                {#if current.can_undo}If you made it with a free request first, “Undo last change” brings that one back.{/if}
+              </p>
+            {:else}
+              {@render composer('What should be different?', 'Change it')}
+            {/if}
+          </section>
+        {:else}
+          <section class="panel first">
+            <h1 class="page-title">What do you <b>want to have?</b></h1>
+            <p class="muted">
+              Colours, particles, things on your screen, sounds, messages for yourself, and the settings of Potent Client. It works in the game right away. What
+              sends something to a server or gives an advantage isn't possible.
+            </p>
+            {@render composer('Make my critical hits green and bigger', 'Make it')}
+            <div class="ideas">
+              {#each IDEAS as idea (idea)}<button onclick={() => (text = idea)} disabled={here}>{idea}</button>{/each}
+            </div>
+            <p class="faint small">What you write goes through our server to the AI, which is Claude by Anthropic. Don't write anything private.</p>
+          </section>
+        {/if}
       </div>
-    {/if}
+    </div>
   </div>
 </div>
 
 <style>
-  .gate {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    padding: 34px 8px;
-  }
-
-  .gate > :global(p) {
-    max-width: 620px;
-  }
-
-  .eyebrow {
-    font-size: 17px;
-    font-weight: 300;
-  }
-
-  .gate h1 {
-    font: 300 52px/1.1 var(--font);
-    letter-spacing: -0.035em;
-  }
-
-  .big {
-    font-size: 16px;
-  }
-
-  .gate ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-    align-self: stretch;
-    margin: 8px 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .gate li {
-    padding: 18px 18px 20px;
-    border: 1px solid var(--border);
-    border-bottom: 5px solid var(--fill);
-    border-radius: var(--radius);
-    background: var(--surface);
-    font-size: 15px;
-  }
-
-  .buy {
-    height: 50px;
-    padding: 0 24px;
-    border-radius: 10px;
-    font-size: 16px;
-  }
-
   .small {
     font-size: 12.5px;
   }
@@ -284,6 +251,19 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .more {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 14px 14px 16px;
+    border: 1px solid var(--border);
+    border-bottom: 5px solid var(--fill);
+    border-radius: var(--radius);
+    background: var(--surface);
   }
 
   .main {

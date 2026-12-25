@@ -1,7 +1,8 @@
-//! The player's modules: small additions to the game that our server's AI makes from what they wish for (Potent+).
+//! The player's modules: small additions to the game that our server's AI makes from what they wish for.
 //!
 //! They are kept here, with their earlier versions. The game gets a file with those that are switched on, and takes over every change
-//! while it runs. Without Potent+ the modules stay here, but the game doesn't get them.
+//! while it runs. Everybody can have a few made. What was made with Potent+ only works with Potent+: without it, it stays here, but the
+//! game doesn't get it.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -27,6 +28,8 @@ struct Version {
     module: Value,
     wishes: Vec<String>,
     says: String,
+    #[serde(default = "modules::with_plus")]
+    plus: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -44,6 +47,9 @@ struct Saved {
     says: String,
     #[serde(default)]
     before: Vec<Version>,
+    /// It was made with Potent+, and only works with it.
+    #[serde(default = "modules::with_plus")]
+    plus: bool,
 }
 
 impl Saved {
@@ -67,6 +73,8 @@ pub struct ModuleView {
     pub says: String,
     /// There is an earlier version to go back to.
     pub can_undo: bool,
+    /// It was made with Potent+, which the player doesn't have any more.
+    pub locked: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
@@ -160,7 +168,14 @@ impl Modules {
         self.view.subscribe()
     }
 
+    /// Whether the player has Potent+. Nothing until that is known.
+    fn member(&self) -> Option<bool> {
+        let plus = self.plus.view();
+        (plus.member || plus.offer.is_some()).then_some(plus.member)
+    }
+
     fn show(&self) {
+        let locked = self.member() == Some(false);
         let text = |module: &Value, name: &str| module[name].as_str().unwrap_or_default().to_string();
         let view = |one: &Saved| ModuleView {
             id: one.id.clone(),
@@ -172,25 +187,29 @@ impl Modules {
             wishes: one.wishes.clone(),
             says: one.says.clone(),
             can_undo: !one.before.is_empty(),
+            locked: one.plus && locked,
         };
         let modules = lock(&self.saved).iter().rev().map(view).collect();
         let allowance = lock(&self.allowance).clone();
         self.view.send_modify(|view| *view = ModulesView { modules, allowance, version: view.version + 1 });
     }
 
-    /// Give the game what is switched on. Until it is known whether the player has Potent+, everything stays as it is.
+    /// Give the game what is switched on. Until it is known whether the player has Potent+, it keeps what it has got from it.
     fn tell_the_game(&self) {
-        let plus = self.plus.view();
-        if !plus.member && plus.offer.is_none() {
-            return;
-        }
+        let file = self.data.client_dir().join("modules.json");
+        let member = self.member();
+        let there: Value = match member {
+            None => std::fs::read(&file).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default(),
+            Some(_) => Value::Null,
+        };
+        let has = |id: &str| there["modules"].as_array().is_some_and(|all| all.iter().any(|one| one["id"] == id));
         let on: Vec<Value> = lock(&self.saved)
             .iter()
             // Another release may know fewer pieces.
-            .filter(|one| plus.member && one.on && modules::problems(&one.module).is_empty())
+            .filter(|one| one.on && (!one.plus || member.unwrap_or_else(|| has(&one.id))))
+            .filter(|one| modules::problems(&one.module).is_empty())
             .map(|one| json!({ "id": one.id, "values": one.values, "module": one.module }))
             .collect();
-        let file = self.data.client_dir().join("modules.json");
         if on.is_empty() && !file.exists() {
             return;
         }
@@ -232,23 +251,25 @@ impl Modules {
         loop {
             plus.borrow_and_update();
             let modules = Arc::clone(&self);
-            let _ = tokio::task::spawn_blocking(move || modules.tell_the_game()).await;
+            let told = tokio::task::spawn_blocking(move || {
+                modules.tell_the_game();
+                modules.show();
+            });
+            let _ = told.await;
             if plus.changed().await.is_err() {
                 return;
             }
         }
     }
 
-    fn learned(&self, allowance: Allowance) {
-        *lock(&self.allowance) = Some(allowance);
+    fn learned(&self, allowance: Option<Allowance>) {
+        *lock(&self.allowance) = allowance;
         self.show();
     }
 
-    /// Ask the server how many wishes are left.
+    /// Ask the server how many wishes are left. It only knows players who have wished for something before, or been on the page Potent+.
     pub async fn check(&self) -> Result<()> {
-        if let Some(allowance) = self.plus.look::<Allowance>("/v1/modules/allowance").await? {
-            self.learned(allowance);
-        }
+        self.learned(self.plus.look::<Allowance>("/v1/modules/allowance").await?);
         Ok(())
     }
 
@@ -269,14 +290,19 @@ impl Modules {
             let saved = lock(&self.saved);
             if let Some(id) = &id {
                 let one = saved.iter().find(|one| one.id == *id).ok_or_else(gone)?;
+                if one.plus && self.member() == Some(false) {
+                    return Err(CoreError::Invalid(
+                        "This module was made with Potent+, so it can only be changed with Potent+.".into(),
+                    ));
+                }
                 wish.module = Some(one.module.clone());
                 wish.earlier = one.wishes[one.wishes.len().saturating_sub(MOST_EARLIER)..].to_vec();
             } else if saved.len() >= MOST_MODULES {
                 return Err(CoreError::Invalid(format!("You have {MOST_MODULES} modules. Delete some of them first.")));
             }
         }
-        let Made { says, module, allowance } = self.plus.ask("/v1/modules/make", &wish).await?;
-        self.learned(allowance);
+        let Made { says, module, allowance, plus } = self.plus.ask("/v1/modules/make", &wish).await?;
+        self.learned(Some(allowance));
         let Some(module) = module else { return Ok(WishDone { says, module: None }) };
         if let Some(problem) = modules::problems(&module).first() {
             tracing::warn!("the server sent a module that can't be used: {problem}");
@@ -290,6 +316,7 @@ impl Modules {
                     module,
                     wishes: one.wishes.clone(),
                     says: std::mem::replace(&mut one.says, words),
+                    plus: std::mem::replace(&mut one.plus, plus),
                 });
                 if one.before.len() > MOST_VERSIONS {
                     one.before.remove(0);
@@ -311,6 +338,7 @@ impl Modules {
                 wishes: vec![text],
                 says: words,
                 before: Vec::new(),
+                plus,
             });
             Ok(id)
         });
@@ -353,9 +381,9 @@ impl Modules {
     /// Back to how it was before the last wish.
     pub async fn undo(self: &Arc<Self>, id: String) -> Result<()> {
         self.change_one(id, |one| {
-            let Version { module, wishes, says } =
+            let Version { module, wishes, says, plus } =
                 one.before.pop().ok_or_else(|| CoreError::Invalid("There is nothing before this.".into()))?;
-            (one.module, one.wishes, one.says) = (module, wishes, says);
+            (one.module, one.wishes, one.says, one.plus) = (module, wishes, says, plus);
             one.keep_what_fits();
             Ok(())
         })

@@ -3355,7 +3355,7 @@ dependencies = [
 
 [[package]]
 name = "potent-fake-services"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "base64 0.23.1",
  "form_urlencoded",
@@ -3367,7 +3367,7 @@ dependencies = [
 
 [[package]]
 name = "potent-launcher"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "potent-launcher-core",
  "potent-shared",
@@ -3380,7 +3380,7 @@ dependencies = [
 
 [[package]]
 name = "potent-launcher-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "ash",
  "axum",
@@ -3414,7 +3414,7 @@ dependencies = [
 
 [[package]]
 name = "potent-release"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "minisign",
  "potent-launcher-core",
@@ -3425,7 +3425,7 @@ dependencies = [
 
 [[package]]
 name = "potent-renderer"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "naga",
  "serde_json",
@@ -3435,7 +3435,7 @@ dependencies = [
 
 [[package]]
 name = "potent-renderer-ffi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "log",
  "mimalloc",
@@ -3446,7 +3446,7 @@ dependencies = [
 
 [[package]]
 name = "potent-shared"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "dirs",
  "serde",
@@ -3456,7 +3456,7 @@ dependencies = [
 
 [[package]]
 name = "potent-terrain"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "thiserror 2.0.21",
 ]

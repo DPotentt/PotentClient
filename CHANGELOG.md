@@ -1,5 +1,9 @@
 # What changed
 
+## 0.3.0
+- The module maker is for everybody: 3 free requests every 30 days, and 30 with Potent+.
+- Modules that were made with Potent+ need Potent+. What you make with free requests keeps working.
+
 ## 0.2.0
 - A new look for the launcher: dark and clean, with your player on an island in the End.
 - The code is open. The button at the bottom of the launcher leads here.

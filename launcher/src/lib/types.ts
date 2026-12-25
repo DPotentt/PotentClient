@@ -84,12 +84,14 @@ export interface ModuleView {
   /** What the AI said at last. */
   says: string;
   can_undo: boolean;
+  /** It was made with Potent+, which the player doesn't have any more. */
+  locked: boolean;
 }
 
 export interface ModulesView {
   modules: ModuleView[];
   /** Nothing until the server has said so. */
-  allowance: { ready: boolean; left: number; most: number } | null;
+  allowance: { ready: boolean; left: number; most: number; plus: boolean } | null;
   version: number;
 }
 

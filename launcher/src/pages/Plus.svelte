@@ -29,7 +29,7 @@
   const openTerms = () => api.openLink('https://potentclient.com/terms').catch((e) => (plusState.error = errorMessage(e)));
 
   async function cancel() {
-    const text = `You keep Potent+ until ${until ?? 'the end of what you have paid'}, and nothing is charged after that. Your months stay counted if you come back.`;
+    const text = `You keep Potent+ until ${until ?? 'the end of what you have paid'}, and nothing is charged after that. Then the modules that you made with it stop working. They and your months wait for you in case you come back.`;
     if (await confirmState.ask({ title: 'Cancel Potent+?', text, action: 'Cancel Potent+' }, true)) await plusState.act({ do: 'cancel' });
   }
 </script>
@@ -114,7 +114,7 @@
     </section>
 
     <section class="panel make">
-      {@render perk('wand', 'Make your own modules', "Say what you want, like green sparks for critical hits or a combo counter, and the AI builds it for your game. Your modules change how things look and sound. They can't give anybody an advantage.")}
+      {@render perk('wand', '30 requests to the module maker', "Every 30 days, in place of 3. Say what you want, like green sparks for critical hits or a combo counter, and the AI builds it for your game. What you make with Potent+ works for as long as you have it. Modules change how things look and sound, and can't give anybody an advantage.")}
       <button onclick={() => nav.show('create')}>Have a look</button>
     </section>
     <div class="perks">

@@ -50,6 +50,9 @@ pub struct Allowance {
     pub left: u32,
     /// In 30 days.
     pub most: u32,
+    /// These are the requests that come with Potent+, and not the free ones.
+    #[serde(default)]
+    pub plus: bool,
 }
 
 /// The answer to a [`Wish`].
@@ -60,6 +63,14 @@ pub struct Made {
     /// Nothing if it can't be done, and then it says why.
     pub module: Option<Value>,
     pub allowance: Allowance,
+    /// It was made with Potent+, so it only works with Potent+.
+    #[serde(default = "with_plus")]
+    pub plus: bool,
+}
+
+/// Before there were free requests, everything was made with Potent+.
+pub fn with_plus() -> bool {
+    true
 }
 
 /// What comes out of a formula.

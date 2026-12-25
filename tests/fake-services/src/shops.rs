@@ -17,8 +17,8 @@ struct Subscription {
 
 #[derive(Default)]
 pub struct Shops {
-    /// Of the plan that somebody has made.
-    price: Value,
+    /// Of the plans that somebody has made: `P-1`, `P-2`…
+    prices: Vec<Value>,
     subscriptions: Vec<Subscription>,
 }
 
@@ -69,14 +69,16 @@ impl Shops {
         match path {
             "/v1/catalogs/products" => return Some(Reply::json(201, &json!({ "id": "PROD-1" }))),
             "/v1/billing/plans" => {
-                self.price = request.json()["billing_cycles"][0]["pricing_scheme"]["fixed_price"].clone();
-                return Some(Reply::json(201, &json!({ "id": "P-1", "status": "ACTIVE" })));
-            }
-            "/v1/billing/plans/P-1" => {
-                let cycle = json!({ "tenure_type": "REGULAR", "pricing_scheme": { "fixed_price": self.price } });
-                return Some(Reply::json(200, &json!({ "id": "P-1", "status": "ACTIVE", "billing_cycles": [cycle] })));
+                self.prices.push(request.json()["billing_cycles"][0]["pricing_scheme"]["fixed_price"].clone());
+                let id = format!("P-{}", self.prices.len());
+                return Some(Reply::json(201, &json!({ "id": id, "status": "ACTIVE" })));
             }
             _ => {}
+        }
+        if let Some(id) = path.strip_prefix("/v1/billing/plans/") {
+            let price = self.prices.get(id.strip_prefix("P-")?.parse::<usize>().ok()?.checked_sub(1)?)?;
+            let cycle = json!({ "tenure_type": "REGULAR", "pricing_scheme": { "fixed_price": price } });
+            return Some(Reply::json(200, &json!({ "id": id, "status": "ACTIVE", "billing_cycles": [cycle] })));
         }
         let path = path.strip_prefix("/v1/billing/subscriptions")?;
         if path.is_empty() {

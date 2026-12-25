@@ -38,14 +38,19 @@ fn module(wish: &str) -> Value {
 /// As Anthropic's API does it. `broken` in the question gives a module with a mistake that is only corrected when it is told, `never
 /// right` one that stays wrong, `cheat` only words, `refuse` a refusal, and `slow` takes some seconds.
 pub fn answer(request: &Request) -> Option<Reply> {
-    if request.path != "/claude/v1/messages" {
-        return None;
-    }
+    let path = request.path.strip_prefix("/claude/v1/")?;
     let error = |status, kind: &str| {
         Some(Reply::json(status, &json!({ "type": "error", "error": { "type": kind, "message": "pretend" } })))
     };
     if request.header("x-api-key") != Some("pretend key") {
         return error(401, "authentication_error");
+    }
+    if let Some(model) = path.strip_prefix("models/") {
+        let known = model.starts_with("claude-");
+        return if known { Some(Reply::json(200, &json!({ "id": model }))) } else { error(404, "not_found_error") };
+    }
+    if path != "messages" {
+        return None;
     }
     let body = request.json();
     let messages = body["messages"].as_array()?;
