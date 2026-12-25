@@ -1,0 +1,10 @@
+name: An idea
+description: Something you would like to see
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do, and what is it good for?
+    validations:
+      required: true

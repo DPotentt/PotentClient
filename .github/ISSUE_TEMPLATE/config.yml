@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question, or help with Potent+
+    url: https://potentclient.com/discord
+    about: Ask on our Discord server. Please don't post anything about payments here, everybody can read it.
+  - name: A security problem
+    url: https://github.com/DPotentt/PotentClient/security/advisories/new
+    about: Only we can read this.

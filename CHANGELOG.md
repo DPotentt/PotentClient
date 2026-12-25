@@ -1,0 +1,13 @@
+# What changed
+
+## 0.2.0
+- A new look for the launcher: dark and clean, with your player on an island in the End.
+- The code is open. The button at the bottom of the launcher leads here.
+
+## 0.1.1
+- Potent Client runs on Windows.
+- Two launchers can no longer install at the same time on Windows, and a game that has ended no longer counts as running.
+- Potent+ can be bought on the website too.
+
+## 0.1.0
+- The first public version, for Linux.

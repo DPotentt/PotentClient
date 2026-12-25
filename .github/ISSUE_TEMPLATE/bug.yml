@@ -1,0 +1,37 @@
+name: Something is broken
+description: The launcher or the client doesn't do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Potent Client
+      description: It's at the bottom right of the launcher.
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Version of Minecraft, and your graphics card
+      placeholder: 26.4.1, Radeon RX 7600
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From the launcher's console. Look through it first, and take out anything you don't want everybody to read.
+      render: text
