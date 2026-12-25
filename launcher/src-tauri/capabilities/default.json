@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The launcher window and the console. The launcher's own commands are always available to them; beyond Tauri's core defaults they may only move, minimise, maximise and close themselves, because they draw their own frame.",
+  "windows": ["main", "console"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

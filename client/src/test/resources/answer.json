@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "mod_version": "0.1.0+26.4.1",
+  "ready_ms": 8250,
+  "graphics": "Vulkan",
+  "device": "Some \"GPU\""
+}

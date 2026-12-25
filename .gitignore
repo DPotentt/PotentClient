@@ -1,0 +1,19 @@
+/target/
+node_modules/
+__pycache__/
+/launcher/dist/
+/launcher/src-tauri/gen/
+*.log
+.env
+.env.*
+.DS_Store
+# The mod project's caches. They hold Minecraft's own code and assets, which must never be committed.
+/client/.gradle/
+/client/build/
+/client/run/
+/client/logs/
+/client/versions/*/build/
+/client/versions/*/.gradle/
+/client/versions/*/run/
+/client/buildSrc/build/
+/client/buildSrc/.gradle/

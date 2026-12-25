@@ -1,0 +1,275 @@
+# What is called differently in older versions: a regular expression, and what takes its place. Every part is for the version in its first line and
+# those before it. See client/README.md.
+
+<=26.3
+method = "extractContents", constant  =>  method = "extractRenderState", constant
+\bcamera\.getFogType\(\)  =>  camera.getFluidInCamera()
+# The game hands the mouse from method to method.
+(?:canvas\.graphics\(\)|\bgraphics)\.mouse([XY])\(\)  =>  io.github.dpotentt.potentclient.ui.draw.Mouse.at$1()
+\bgraphics\.extractWithoutMouse\(  =>  io.github.dpotentt.potentclient.ui.draw.Mouse.without(
+void (extractRenderState|extractWidgetRenderState|extractBackground)\(GuiGraphicsExtractor graphics\)  =>  void $1(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partial)
+(?<!panorama\(\))\.(extractRenderState|extractWidgetRenderState|extractBackground)\((graphics|canvas\.graphics\(\))\)  =>  .$1($2, io.github.dpotentt.potentclient.ui.draw.Mouse.atX(), io.github.dpotentt.potentclient.ui.draw.Mouse.atY(), io.github.dpotentt.potentclient.ui.draw.Mouse.partial())
+void extractTooltipForNextRenderPass\(GuiGraphicsExtractor graphics\)  =>  void extractTooltipForNextRenderPass(GuiGraphicsExtractor graphics, int mouseX, int mouseY)
+(?:canvas\.graphics\(\)|\bgraphics)\.deltaTracker\(\)  =>  net.minecraft.client.Minecraft.getInstance().getDeltaTracker()
+(\bbutton|\bevent\.buttonInfo\(\))\.isLeftMouse\(\)  =>  $1.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
+(\bbutton|\bevent\.buttonInfo\(\))\.isRightMouse\(\)  =>  $1.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+\.setVisible\((true|false)\)  =>  .visible = $1
+\bAbstractCycleButton\b  =>  CycleButton
+\bimport net\.minecraft\.client\.gui\.GuiPipeline;  =>  import net.minecraft.client.renderer.RenderPipelines;
+\bGuiPipeline\.TEXTURED\b  =>  RenderPipelines.GUI_TEXTURED
+\bpublic GuiPipeline pipeline\b  =>  public com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline
+Lnet/minecraft/client/gui/GuiPipeline;  =>  Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;
+\bGuiPipeline pipeline,  =>  com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline,
+\bimage\.writeToGpuTexture\(RenderSystem\.getDevice\(\)\.createCommandEncoder\(\), this\.texture,  =>  RenderSystem.getDevice().createCommandEncoder().writeToTexture(this.texture, image,
+\bimage\.writeToGpuTexture\(RenderSystem\.getDevice\(\)\.createCommandEncoder\(\), this\.texture\)  =>  RenderSystem.getDevice().createCommandEncoder().writeToTexture(this.texture, image)
+\bSectionBufferBuilder\.class\b  =>  BufferBuilder.class
+\bLOCATION_BLOCKS\)\.textureView\(\)  =>  LOCATION_BLOCKS).getTextureView()
+\bstate\.isFalling\(\)  =>  state.getValue(net.minecraft.world.level.material.FlowingFluid.FALLING)
+\bcompilePipeline\(CompiledRenderPipeline\.CreateInfo description\)  =>  compilePipeline(BackendRenderPipeline.CreateInfo description)
+# A corner of a face has a format.
+new MeshData\.DrawState\(vertices,  =>  new MeshData.DrawState(layer.vertexFormat(), vertices,
+\bmesh\.sortQuads\(builders\.buffer\(layer\), sorting, layer\)  =>  mesh.sortQuads(builders.buffer(layer), sorting)
+# For the tests.
+\bAbstractWidget::isHighlighted\b  =>  widget -> widget instanceof io.github.dpotentt.potentclient.ui.widget.Control control && control.isHighlighted()
+\bAbstractWidget::isVisible\b  =>  widget -> widget.visible
+\bnew KeyEvent\((.*), false\)(;|\))  =>  new KeyEvent($1)$2
+\bimport net\.minecraft\.client\.gui\.screens\.reporting\.DiscardReportWarningScreen;  =>  import net.minecraft.client.gui.screens.ConfirmScreen;
+\bDiscardReportWarningScreen\.class\b  =>  ConfirmScreen.class
+"potent-client\.accounts\.report\.discard"  =>  "gui.abuseReport.draft.discard"
+\bgame\.getAtlasManager\(\)\.tick\(\)  =>  game.getTextureManager().tick()
+\bfinal CompiledRenderPipeline\.CreateInfo pipeline\b  =>  final BackendRenderPipeline.CreateInfo pipeline
+# The HUD is told how much time went by.
+\(GuiGraphicsExtractor graphics, CallbackInfo info\)  =>  (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker time, CallbackInfo info)
+\(GuiGraphicsExtractor graphics, Operation<Void> original\)  =>  (GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker time, Operation<Void> original)
+\boriginal\.call\(graphics\)  =>  original.call(graphics, time)
+# The two halves of a place in a picture are the other way round.
+\blong picture = quad\.packedUV\(corner\);  =>  long picture = Long.rotateLeft(quad.packedUV(corner), Integer.SIZE);
+# Buttons.
+"menu\.other_players"  =>  "menu.playerReporting"
+# Still and flowing water are two fluids that count as the same.
+this\.fluidKinds\.computeIfAbsent\(type,  =>  this.fluidKinds.computeIfAbsent(type.getSource(),
+
+<=26.2
+\bInputConstants\.isKeyDown\(key\.getValue\(\)\)  =>  InputConstants.isKeyDown(game.getWindow(), key.getValue())
+\bInputConstants\.Type\.KEYBOARD\b  =>  InputConstants.Type.KEYSYM
+# The interfaces to the graphics card were part of the game, in other packages.
+com\.mojang\.blaze3d\.pipeline\.ShaderSource\b  =>  com.mojang.blaze3d.shaders.ShaderSource
+com/mojang/blaze3d/pipeline/ShaderSource\b  =>  com/mojang/blaze3d/shaders/ShaderSource
+com\.mojang\.renderpearl\.api\.buffers\.GpuBuffer\b  =>  com.mojang.blaze3d.buffers.GpuBuffer
+com/mojang/renderpearl/api/buffers/GpuBuffer\b  =>  com/mojang/blaze3d/buffers/GpuBuffer
+com\.mojang\.renderpearl\.api\.buffers\.GpuBufferSlice\b  =>  com.mojang.blaze3d.buffers.GpuBufferSlice
+com/mojang/renderpearl/api/buffers/GpuBufferSlice\b  =>  com/mojang/blaze3d/buffers/GpuBufferSlice
+com\.mojang\.renderpearl\.api\.buffers\.TransientMemory\b  =>  com.mojang.blaze3d.systems.TransientMemory
+com/mojang/renderpearl/api/buffers/TransientMemory\b  =>  com/mojang/blaze3d/systems/TransientMemory
+com\.mojang\.renderpearl\.api\.commands\.GpuFence\b  =>  com.mojang.blaze3d.buffers.GpuFence
+com/mojang/renderpearl/api/commands/GpuFence\b  =>  com/mojang/blaze3d/buffers/GpuFence
+com\.mojang\.renderpearl\.api\.commands\.GpuQueryPool\b  =>  com.mojang.blaze3d.systems.GpuQueryPool
+com/mojang/renderpearl/api/commands/GpuQueryPool\b  =>  com/mojang/blaze3d/systems/GpuQueryPool
+com\.mojang\.renderpearl\.api\.commands\.RenderPass\b  =>  com.mojang.blaze3d.systems.RenderPass
+com/mojang/renderpearl/api/commands/RenderPass\b  =>  com/mojang/blaze3d/systems/RenderPass
+com\.mojang\.renderpearl\.api\.commands\.RenderPassDescriptor\b  =>  com.mojang.blaze3d.systems.RenderPassDescriptor
+com/mojang/renderpearl/api/commands/RenderPassDescriptor\b  =>  com/mojang/blaze3d/systems/RenderPassDescriptor
+com\.mojang\.renderpearl\.api\.device\.BackendCreationException\b  =>  com.mojang.blaze3d.systems.BackendCreationException
+com/mojang/renderpearl/api/device/BackendCreationException\b  =>  com/mojang/blaze3d/systems/BackendCreationException
+com\.mojang\.renderpearl\.api\.device\.DeviceFeatures\b  =>  com.mojang.blaze3d.systems.DeviceFeatures
+com/mojang/renderpearl/api/device/DeviceFeatures\b  =>  com/mojang/blaze3d/systems/DeviceFeatures
+com\.mojang\.renderpearl\.api\.device\.DeviceInfo\b  =>  com.mojang.blaze3d.systems.DeviceInfo
+com/mojang/renderpearl/api/device/DeviceInfo\b  =>  com/mojang/blaze3d/systems/DeviceInfo
+com\.mojang\.renderpearl\.api\.device\.DeviceLimits\b  =>  com.mojang.blaze3d.systems.DeviceLimits
+com/mojang/renderpearl/api/device/DeviceLimits\b  =>  com/mojang/blaze3d/systems/DeviceLimits
+com\.mojang\.renderpearl\.api\.device\.DeviceType\b  =>  com.mojang.blaze3d.systems.DeviceType
+com/mojang/renderpearl/api/device/DeviceType\b  =>  com/mojang/blaze3d/systems/DeviceType
+com\.mojang\.renderpearl\.api\.device\.GpuBackend\b  =>  com.mojang.blaze3d.systems.GpuBackend
+com/mojang/renderpearl/api/device/GpuBackend\b  =>  com/mojang/blaze3d/systems/GpuBackend
+com\.mojang\.renderpearl\.api\.device\.GpuDebugOptions\b  =>  com.mojang.blaze3d.shaders.GpuDebugOptions
+com/mojang/renderpearl/api/device/GpuDebugOptions\b  =>  com/mojang/blaze3d/shaders/GpuDebugOptions
+com\.mojang\.renderpearl\.api\.device\.GpuDevice\b  =>  com.mojang.blaze3d.systems.GpuDevice
+com/mojang/renderpearl/api/device/GpuDevice\b  =>  com/mojang/blaze3d/systems/GpuDevice
+com\.mojang\.renderpearl\.api\.device\.GpuDeviceLossException\b  =>  com.mojang.blaze3d.GpuDeviceLossException
+com/mojang/renderpearl/api/device/GpuDeviceLossException\b  =>  com/mojang/blaze3d/GpuDeviceLossException
+com\.mojang\.renderpearl\.api\.device\.GpuOutOfMemoryException\b  =>  com.mojang.blaze3d.GpuOutOfMemoryException
+com/mojang/renderpearl/api/device/GpuOutOfMemoryException\b  =>  com/mojang/blaze3d/GpuOutOfMemoryException
+com\.mojang\.renderpearl\.api\.device\.GpuSurface\b  =>  com.mojang.blaze3d.systems.GpuSurface
+com/mojang/renderpearl/api/device/GpuSurface\b  =>  com/mojang/blaze3d/systems/GpuSurface
+com\.mojang\.renderpearl\.api\.device\.HintsAndWorkarounds\b  =>  com.mojang.blaze3d.systems.HintsAndWorkarounds
+com/mojang/renderpearl/api/device/HintsAndWorkarounds\b  =>  com/mojang/blaze3d/systems/HintsAndWorkarounds
+com\.mojang\.renderpearl\.api\.device\.SurfaceException\b  =>  com.mojang.blaze3d.systems.SurfaceException
+com/mojang/renderpearl/api/device/SurfaceException\b  =>  com/mojang/blaze3d/systems/SurfaceException
+com\.mojang\.renderpearl\.api\.GpuFormat\b  =>  com.mojang.blaze3d.GpuFormat
+com/mojang/renderpearl/api/GpuFormat\b  =>  com/mojang/blaze3d/GpuFormat
+com\.mojang\.renderpearl\.api\.pipeline\.BlendEquation\b  =>  com.mojang.blaze3d.pipeline.BlendEquation
+com/mojang/renderpearl/api/pipeline/BlendEquation\b  =>  com/mojang/blaze3d/pipeline/BlendEquation
+com\.mojang\.renderpearl\.api\.pipeline\.BlendFunction\b  =>  com.mojang.blaze3d.pipeline.BlendFunction
+com/mojang/renderpearl/api/pipeline/BlendFunction\b  =>  com/mojang/blaze3d/pipeline/BlendFunction
+com\.mojang\.renderpearl\.api\.pipeline\.ColorTargetState\b  =>  com.mojang.blaze3d.pipeline.ColorTargetState
+com/mojang/renderpearl/api/pipeline/ColorTargetState\b  =>  com/mojang/blaze3d/pipeline/ColorTargetState
+com\.mojang\.renderpearl\.api\.pipeline\.CompiledRenderPipeline\b  =>  com.mojang.blaze3d.pipeline.CompiledRenderPipeline
+com/mojang/renderpearl/api/pipeline/CompiledRenderPipeline\b  =>  com/mojang/blaze3d/pipeline/CompiledRenderPipeline
+com\.mojang\.renderpearl\.api\.pipeline\.DepthStencilState\b  =>  com.mojang.blaze3d.pipeline.DepthStencilState
+com/mojang/renderpearl/api/pipeline/DepthStencilState\b  =>  com/mojang/blaze3d/pipeline/DepthStencilState
+com\.mojang\.renderpearl\.api\.pipeline\.IndexType\b  =>  com.mojang.blaze3d.IndexType
+com/mojang/renderpearl/api/pipeline/IndexType\b  =>  com/mojang/blaze3d/IndexType
+com\.mojang\.renderpearl\.api\.pipeline\.PrimitiveTopology\b  =>  com.mojang.blaze3d.PrimitiveTopology
+com/mojang/renderpearl/api/pipeline/PrimitiveTopology\b  =>  com/mojang/blaze3d/PrimitiveTopology
+com\.mojang\.renderpearl\.api\.textures\.AddressMode\b  =>  com.mojang.blaze3d.textures.AddressMode
+com/mojang/renderpearl/api/textures/AddressMode\b  =>  com/mojang/blaze3d/textures/AddressMode
+com\.mojang\.renderpearl\.api\.textures\.FilterMode\b  =>  com.mojang.blaze3d.textures.FilterMode
+com/mojang/renderpearl/api/textures/FilterMode\b  =>  com/mojang/blaze3d/textures/FilterMode
+com\.mojang\.renderpearl\.api\.textures\.GpuSampler\b  =>  com.mojang.blaze3d.textures.GpuSampler
+com/mojang/renderpearl/api/textures/GpuSampler\b  =>  com/mojang/blaze3d/textures/GpuSampler
+com\.mojang\.renderpearl\.api\.textures\.GpuTexture\b  =>  com.mojang.blaze3d.textures.GpuTexture
+com/mojang/renderpearl/api/textures/GpuTexture\b  =>  com/mojang/blaze3d/textures/GpuTexture
+com\.mojang\.renderpearl\.api\.textures\.GpuTextureView\b  =>  com.mojang.blaze3d.textures.GpuTextureView
+com/mojang/renderpearl/api/textures/GpuTextureView\b  =>  com/mojang/blaze3d/textures/GpuTextureView
+com\.mojang\.renderpearl\.backend\.api\.CommandEncoderBackend\b  =>  com.mojang.blaze3d.systems.CommandEncoderBackend
+com/mojang/renderpearl/backend/api/CommandEncoderBackend\b  =>  com/mojang/blaze3d/systems/CommandEncoderBackend
+com\.mojang\.renderpearl\.backend\.api\.GpuDeviceBackend\b  =>  com.mojang.blaze3d.systems.GpuDeviceBackend
+com/mojang/renderpearl/backend/api/GpuDeviceBackend\b  =>  com/mojang/blaze3d/systems/GpuDeviceBackend
+com\.mojang\.renderpearl\.backend\.api\.GpuSurfaceBackend\b  =>  com.mojang.blaze3d.systems.GpuSurfaceBackend
+com/mojang/renderpearl/backend/api/GpuSurfaceBackend\b  =>  com/mojang/blaze3d/systems/GpuSurfaceBackend
+com\.mojang\.renderpearl\.backend\.api\.RenderPassBackend\b  =>  com.mojang.blaze3d.systems.RenderPassBackend
+com/mojang/renderpearl/backend/api/RenderPassBackend\b  =>  com/mojang/blaze3d/systems/RenderPassBackend
+com\.mojang\.renderpearl\.backend\.util\.TransientBlockAllocator\b  =>  com.mojang.blaze3d.util.TransientBlockAllocator
+com/mojang/renderpearl/backend/util/TransientBlockAllocator\b  =>  com/mojang/blaze3d/util/TransientBlockAllocator
+\bnet\.minecraft\.client\.gui\.screens\.WorldOptionsScreen\b  =>  net.minecraft.client.gui.screens.options.WorldOptionsScreen
+# The library for signing in.
+\bcom\.mojang\.authlib\.services\.MinecraftServicesDiscoveryService\b  =>  com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService
+\bMinecraftServicesDiscoveryService\b  =>  YggdrasilAuthenticationService
+\bcom\.mojang\.authlib\.services\.  =>  com.mojang.authlib.yggdrasil.
+# A key has the number of its place on an American keyboard, and no second one for what is written on it.
+\bevent\.shortcutKey\(\)  =>  event.key()
+\bKEY_F = 102;  =>  KEY_F = InputConstants.KEY_F;
+\bKEY_TAB = 9;  =>  KEY_TAB = InputConstants.KEY_TAB;
+\bKEY_Y = 'y';  =>  KEY_Y = InputConstants.KEY_Y;
+\bKEY_Z = 'z';  =>  KEY_Z = InputConstants.KEY_Z;
+\bBlaze3D\.openPath\(  =>  net.minecraft.util.Util.getPlatform().openPath(
+\bnew OptionsScreen\(this\.hub, this\.game\.options\)  =>  new OptionsScreen(this.hub, this.game.options, this.game.level != null)
+\bcom\.mojang\.renderpearl\.api\.pipeline\.RenderPipeline\b  =>  com.mojang.blaze3d.pipeline.RenderPipeline
+com/mojang/renderpearl/api/pipeline/RenderPipeline\b  =>  com/mojang/blaze3d/pipeline/RenderPipeline
+# Room for shapes in a picture.
+^import net\.minecraft\.client\.renderer\.texture\.DynamicAtlasTree(Slot)?;$  =>  
+\bnew DynamicAtlasTree\(0, 0, SIZE, SIZE\)  =>  new Places(SIZE)
+\bDynamicAtlasTreeSlot place = this\.places\.insert\(width, height, 0\)  =>  Places.Place place = this.places.insert(width, height)
+\bDynamicAtlasTree places\b  =>  Places places
+# The world.
+\bstate\.isLightPermeable\(\)  =>  (!state.isViewBlocking(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) || state.getLightDampening() == 0)
+\bstate\.is\(BlockTags\.BLOCKS_FLUID_FLOW\)  =>  state.blocksMotion()
+^import net\.minecraft\.tags\.BlockTags;$  =>  
+\bsection\.getVisibility\(now, fade\)  =>  section.getVisibility(now)
+\bSectionCompiler\.Results results, long started, CallbackInfo info  =>  SectionCompiler.Results results, CallbackInfo info
+\bDynamicGpuData\.IndexedDraw\b  =>  RenderPass.Draw<GpuBufferSlice[]>
+# Our renderer. The game's interfaces have more in them here, and there are no classes for what all renderers have in common.
+^import com\.mojang\.renderpearl\.backend\.common\.BaseGpu\w+;$  =>  
+\bextends BaseGpu(Buffer|Texture|TextureView)\b  =>  extends Gpu$1
+\bWgpuSampler implements GpuSampler\b  =>  WgpuSampler extends GpuSampler
+\bnew HintsAndWorkarounds\(false, false, false, false\)  =>  new HintsAndWorkarounds(false, false)
+\bRenderPass\.RenderArea area = pass\.renderArea\(\);  =>  RenderPass.RenderArea area = pass.renderArea;
+# The tests.
+\bnew OptionsScreen\(game\.gui\.screen\(\), game\.options\)  =>  new OptionsScreen(game.gui.screen(), game.options, game.level != null)
+\bSDLKeyboard\.SDL_GetKeyFromScancode\(key, \(short\) 0, false\)  =>  org.lwjgl.glfw.GLFW.glfwGetKeyScancode(key)
+\bgame\.keyboardHandler\.keyPress\(  =>  ((io.github.dpotentt.potentclient.gametest.mixin.KeyboardHandlerAccessor) game.keyboardHandler).press(
+# The pause menu leads to fewer things about the world.
+"options\.worldOptions\.button"  =>  "menu.multiplayerOptions.button"
+\bWorldOptionsScreen\.class  =>  net.minecraft.client.gui.screens.MultiplayerOptionsScreen.class
+^import net\.minecraft\.client\.gui\.screens\.options\.WorldOptionsScreen;$  =>  
+# Only the pretended other mod needs this.
+method = "prepareChunkRendersIndirect"  =>  method = "prepareChunkRenders"
+
+<=26.1.2
+\bmonitor\.currentMode\(\)  =>  monitor.getCurrentMode()
+\bgameRenderer\.mainCamera\(\)  =>  gameRenderer.getMainCamera()
+\bgameRenderer\.renderBuffers\(\)  =>  renderBuffers()
+# Screens and the HUD belonged to other objects.
+\.gui\.setScreen\(  =>  .setScreen(
+\.gui\.screen\(\)  =>  .screen
+\bgame\.gui\.hud\.isHidden\(\)  =>  game.options.hideGui
+\.gui\.hud\.  =>  .gui.
+\blevelExtractor\.  =>  levelRenderer.
+method = "submitHitOutline"  =>  method = "renderHitOutline"
+\bgameRenderer\.panorama\(\)\.extractRenderState\(graphics, width, height\)  =>  gameRenderer.getPanorama().extractRenderState(graphics, width, height, true)
+\bimport net\.minecraft\.client\.gui\.Gui;  =>  import net.minecraft.client.Minecraft;
+@Mixin\(Gui\.class\)  =>  @Mixin(Minecraft.class)
+\bimport net\.minecraft\.client\.gui\.Hud;  =>  import net.minecraft.client.gui.Gui;
+@Mixin\(Hud\.class\)  =>  @Mixin(Gui.class)
+\bHud\.getMobEffectSprite\(  =>  Gui.getMobEffectSprite(
+# The interfaces to the graphics card.
+\bimport com\.mojang\.blaze3d\.IndexType;  =>  import com.mojang.blaze3d.vertex.VertexFormat.IndexType;
+\bimport com\.mojang\.blaze3d\.PrimitiveTopology;  =>  import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+\bPrimitiveTopology\.  =>  Mode.
+\bimport com\.mojang\.blaze3d\.GpuFormat;  =>  import com.mojang.blaze3d.textures.TextureFormat;
+\bGpuFormat\.RGBA8_UNORM\b  =>  TextureFormat.RGBA8
+\bGpuFormat format\b  =>  TextureFormat format
+\bcreateCommandEncoder\(\)\.writeToTexture\(this\.texture, image, 0, 0, place\.x\(\), place\.y\(\)\)  =>  createCommandEncoder().writeToTexture(this.texture, image, 0, 0, place.x(), place.y(), image.getWidth(), image.getHeight(), 0, 0)
+# The world.
+\bstate\.emissiveRendering\(\)  =>  state.emissiveRendering(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
+\bthis\.textureManager\.getTexture\(  =>  this.minecraft.getTextureManager().getTexture(
+# Only the tests need these.
+\bgameRenderer\.panorama\(\)  =>  gameRenderer.getPanorama()
+\.gameRenderState\(\)  =>  .getGameRenderState()
+\.sectionRenderDispatcher\(\)  =>  .getSectionRenderDispatcher()
+\.visibleSections\(\)  =>  .getVisibleSections()
+\.gui\.overlay\(\)  =>  .getOverlay()
+\.gui\.toastManager\(\)  =>  .getToastManager()
+\bgame\.gui\.toggle\(\)  =>  game.options.hideGui = !game.options.hideGui
+"menu\.multiplayerOptions\.button"  =>  "menu.shareToLan"
+\bnet\.minecraft\.client\.gui\.screens\.MultiplayerOptionsScreen\.class  =>  net.minecraft.client.gui.screens.ShareToLanScreen.class
+("menu\.options", )"gui\.friends\.open",\s*  =>  $1
+\bthis\.asked\("getFriends", \w+\);  =>
+
+<=1.21.11
+# What is drawn on a screen.
+\bPlayerFaceExtractor\.extractRenderState\(  =>  PlayerFaceRenderer.draw(
+\bPlayerFaceExtractor\b  =>  PlayerFaceRenderer
+\bGuiGraphicsExtractor\b  =>  GuiGraphics
+\bextractRenderState\b  =>  render
+"render\((Lnet/minecraft/world/entity/)  =>  "extractRenderState($1
+\bextractWidgetRenderState\b  =>  renderWidget
+\bextractProgressBar\b  =>  drawProgressBar
+\bextract(Background|DeferredSubtitles|Crosshair|Vignette|Food|Hearts|Effects|Title|OverlayMessage|TextureOverlay|PortalOverlay|ConfusionOverlay|CameraOverlays|PingIcon|Image|Text|Lines)\b  =>  render$1
+\.addClientSystemMessage\(  =>  .addMessage(
+method = "tooltip"  =>  method = "renderTooltip"
+method = "extractPanorama"  =>  method = "renderPanorama"
+# What the features change.
+method = "alignWithEntity"  =>  method = "setup"
+;text\((Lnet/minecraft/client/gui/Font;)  =>  ;drawString($1
+\bgraphics\.text\(  =>  graphics.drawString(
+\bgraphics\.itemDecorations\(  =>  graphics.renderItemDecorations(
+\bgraphics\.item\(  =>  graphics.renderItem(
+\bnet\.minecraft\.client\.multiplayer\.chat\.GuiMessage\b  =>  net.minecraft.client.GuiMessage
+\bgraphics\(\)\.text\(  =>  graphics().drawString(
+\bgraphics\(\)\.itemDecorations\(  =>  graphics().renderItemDecorations(
+\.getOverworldClockTime\(\)  =>  .getDayTime()
+\bgraphics\(\)\.skin\(  =>  graphics().submitSkinRenderState(
+net([./])minecraft([./])client[./]renderer[./]state[./]gui[./]  =>  net$1minecraft$1client$1gui$1render$1state$1
+\brenderer([./])state[./]level[./]  =>  renderer$1state$1
+\bguiRenderState\.addText\(  =>  guiRenderState.submitText(
+\bguiRenderState\.addGuiElement\(  =>  guiRenderState.submitGuiElement(
+\bthis\.scrollable\(\)  =>  this.scrollbarVisible()
+\bnew OptionsScreen\(([^,]+), ([^,]+), [^)]+\)  =>  new OptionsScreen($1, $2)
+\(\(OptionsScreen\) screen\)\.getLastScreen\(\)  =>  ((OptionsScreen) screen).lastScreen
+# Models of blocks, and how the world is made and drawn.
+\brenderer([./])block[./]dispatch[./]WeightedVariants\b  =>  resources$1model$1WeightedVariants
+\bnet\.minecraft\.client\.resources\.model\.(geometry\.BakedQuad|SimpleModelWrapper)\b  =>  net.minecraft.client.renderer.block.model.$1
+\bblock\.model\.geometry\.  =>  block.model.
+\bresources\.model\.geometry\.QuadCollection\b  =>  resources.model.QuadCollection
+\bblock([./])dispatch[./]  =>  block$1model$1
+\bBlockStateModelPart\b  =>  BlockModelPart
+\bFluidRenderer\b  =>  LiquidBlockRenderer
+\bgetLightDampening\(\)  =>  getLightBlock()
+\bregion\.cardinalLighting\(\)\.byFace\(direction\)  =>  region.getShade(direction, true)
+\b(layer|getKey\(\)|\[layer\])\.translucent\(\)  =>  $1.sortOnUpload()
+\blayer\.vertexFormat\(\)  =>  DefaultVertexFormat.BLOCK
+\ball\.baseVertex\(\),   =>  
+# A name in a text isn't translated together with the code.
+\b(isChanged|declares)\(block, ("\w+")\)  =>  $1(block, RuntimeNames.of($2))
+"prepareChunkRenders"\)  =>  RuntimeNames.of("prepareChunkRenders"))
+\bFluidRenderingRegistry\b  =>  FluidRenderHandlerRegistry
+# The renderer.
+\belement\.normalized\(\)  =>  (element.usage() == VertexFormatElement.Usage.NORMAL || element.usage() == VertexFormatElement.Usage.COLOR)
+# The tests.
+\bPanorama\b  =>  PanoramaRenderer
+\bgraphics\(\)\.item\(  =>  graphics().renderItem(
+\bchunk\.([xz])\(\)  =>  chunk.$1
+\bkind\.(getDeclared\w+)\(name\b  =>  kind.$1(Numbers.of(kind, name)
+# The names in it are Mojang's, and not the ones that this version of the game has when it is played.
+^(classTweaker\s+v1\s+)official\b  =>  $1named

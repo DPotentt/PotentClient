@@ -1,0 +1,13 @@
+[package]
+name = "potent-shared"
+description = "Types shared by the Potent Client launcher, client and renderer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dirs.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1_smol.workspace = true

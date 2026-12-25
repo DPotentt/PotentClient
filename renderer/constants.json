@@ -1,0 +1,44 @@
+{
+	"GpuFormat": [
+		"R8_UNORM", "R8_SNORM", "RG8_UNORM", "RG8_SNORM", "RGB8_UNORM", "RGB8_SNORM", "RGBA8_UNORM", "RGBA8_SNORM",
+		"R16_UNORM", "R16_SNORM", "RG16_UNORM", "RG16_SNORM", "RGB16_UNORM", "RGB16_SNORM", "RGBA16_UNORM", "RGBA16_SNORM",
+		"R8_UINT", "R8_SINT", "RG8_UINT", "RG8_SINT", "RGB8_UINT", "RGB8_SINT", "RGBA8_UINT", "RGBA8_SINT",
+		"R16_UINT", "R16_SINT", "RG16_UINT", "RG16_SINT", "RGB16_UINT", "RGB16_SINT", "RGBA16_UINT", "RGBA16_SINT",
+		"R32_UINT", "R32_SINT", "RG32_UINT", "RG32_SINT", "RGB32_UINT", "RGB32_SINT", "RGBA32_UINT", "RGBA32_SINT",
+		"R16_FLOAT", "RG16_FLOAT", "RGB16_FLOAT", "RGBA16_FLOAT", "R32_FLOAT", "RG32_FLOAT", "RGB32_FLOAT", "RGBA32_FLOAT",
+		"RGB10A2_UNORM", "RGB10A2_UINT", "RG11B10_FLOAT",
+		"D32_FLOAT", "D32_FLOAT_S8_UINT", "D24_UNORM_S8_UINT", "D16_UNORM", "S8_UINT"
+	],
+	"ShaderType": ["VERTEX", "FRAGMENT"],
+	"UniformType": ["COMBINED_IMAGE_SAMPLER", "UNIFORM_BUFFER", "TEXEL_BUFFER", "INPUT_ATTACHMENT"],
+	"PrimitiveTopology": [
+		"LINES", "DEBUG_LINES", "DEBUG_LINE_STRIP", "POINTS", "TRIANGLES", "TRIANGLE_STRIP", "TRIANGLE_FAN", "QUADS"
+	],
+	"PolygonMode": ["FILL", "WIREFRAME"],
+	"CompareOp": [
+		"ALWAYS_PASS", "LESS_THAN", "LESS_THAN_OR_EQUAL", "EQUAL", "NOT_EQUAL", "GREATER_THAN_OR_EQUAL", "GREATER_THAN",
+		"NEVER_PASS"
+	],
+	"StencilTest.Op": [
+		"KEEP", "ZERO", "REPLACE", "INCREMENT_CLAMP", "DECREEMENT_CLAMP", "INVERT", "INCREMENT_WRAP", "DECREMENT_WRAP"
+	],
+	"BlendFactor": [
+		"CONSTANT_ALPHA", "CONSTANT_COLOR", "DST_ALPHA", "DST_COLOR", "ONE", "ONE_MINUS_CONSTANT_ALPHA",
+		"ONE_MINUS_CONSTANT_COLOR", "ONE_MINUS_DST_ALPHA", "ONE_MINUS_DST_COLOR", "ONE_MINUS_SRC_ALPHA",
+		"ONE_MINUS_SRC_COLOR", "SRC_ALPHA", "SRC_ALPHA_SATURATE", "SRC_COLOR", "ZERO"
+	],
+	"BlendOp": ["ADD", "SUBTRACT", "REVERSE_SUBTRACT", "MIN", "MAX"],
+	"IndexType": ["SHORT", "INT"],
+	"AddressMode": ["REPEAT", "CLAMP_TO_EDGE"],
+	"FilterMode": ["NEAREST", "LINEAR"],
+	"GpuSurface.PresentMode": ["IMMEDIATE", "MAILBOX", "FIFO", "FIFO_RELAXED"],
+	"Command": [
+		"CopyBuffer", "FillBuffer", "CopyBufferToTexture", "CopyTextureToBuffer", "CopyTexture", "ClearColor",
+		"ClearDepth", "ClearStencil", "BeginPass", "NextSubpass", "EndPass", "SetPipeline", "SetBuffer",
+		"SetTexture", "SetImmediates", "SetViewport", "SetScissor", "ResetScissor", "SetVertexBuffer",
+		"SetIndexBuffer", "Draw", "DrawIndexed", "MultiDraw", "MultiDrawIndexed", "DrawIndirect",
+		"DrawIndexedIndirect", "PrepareTerrain", "BeginTerrain", "EndTerrain", "WriteTimestamp", "PushGroup",
+		"PopGroup", "DrawToSurface", "DestroyBuffer", "DestroyTexture", "DestroyView", "DestroySampler",
+		"DestroyPipeline", "DestroyQueries"
+	]
+}

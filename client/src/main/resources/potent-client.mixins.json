@@ -1,0 +1,89 @@
+{
+	"required": true,
+	"package": "io.github.dpotentt.potentclient.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		//? if >=26.1 <=26.1.2
+		//- "BackendsMixin",
+		//? end
+		"BlockStateBaseMixin",
+		"ClientLanguageMixin",
+		"ClientLevelMixin",
+		"ClientPacketListenerMixin",
+		"feature.BlockOutlineMixin",
+		"feature.BossHealthOverlayMixin",
+		"feature.CameraMixin",
+		"feature.ChatComponentMixin",
+		"feature.ClientLevelFeaturesMixin",
+		"feature.ClientTooltipComponentMixin",
+		//? if >=26.1
+		"feature.ClockMixin",
+		"feature.LightMixin",
+		//? else
+		//- "feature.OldClockMixin",
+		//- "feature.OldLightMixin",
+		//- "feature.OldZoomMixin",
+		//? end
+		"feature.EntityRendererMixin",
+		"feature.FogRendererMixin",
+		"feature.GuiGraphicsMixin",
+		"feature.HeldItemsMixin",
+		"feature.HudFeaturesMixin",
+		"feature.InventoryScreenMixin",
+		"feature.ItemStackMixin",
+		"feature.KeyboardInputMixin",
+		"feature.KeyMappingMixin",
+		"feature.LevelWeatherMixin",
+		"feature.LivingEntityRendererMixin",
+		"feature.LoadingOverlayMixin",
+		"feature.MouseTurnMixin",
+		"feature.MouseWheelMixin",
+		"feature.MultiPlayerGameModeMixin",
+		"feature.NameTagBackgroundMixin",
+		"feature.OverlayTextureMixin",
+		"feature.ParticleEngineMixin",
+		"feature.PlantColoursMixin",
+		"feature.PlayerInformationMixin",
+		"feature.PlayerTabOverlayMixin",
+		"feature.ScreenEffectRendererMixin",
+		"feature.SingleQuadParticleMixin",
+		"feature.SkyColoursMixin",
+		"feature.SpritesMixin",
+		"feature.SpriteSourceListMixin",
+		"feature.TntRendererMixin",
+		//? if >=26.4
+		"feature.DebugGroupContentsMixin",
+		//? else
+		//- "feature.DebugScreenOverlayMixin",
+		//? end
+		"GuiMixin",
+		"HudMixin",
+		//? if <=26.1.2
+		//- "KeyboardHandlerMixin",
+		//? end
+		"MinecraftMixin",
+		//? if <=26.3
+		//- "MouseHandlerMixin",
+		//? end
+		"OptionsMixin",
+		//? if <=1.21.11
+		//- "OwnDeviceMixin",
+		//- "OwnWindowMixin",
+		//? end
+		//? if >=26.3
+		"PipelineBuilderMixin",
+		//? end
+		//? if >=26.2
+		"PreferredGraphicsApiMixin",
+		//? end
+		"RenderSystemMixin",
+		"ResourceManagerMixin",
+		//? if <=1.21.11
+		//- "VertexFormatBuilderMixin",
+		//? end
+		"ScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

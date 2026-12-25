@@ -1,0 +1,57 @@
+import groovy.json.JsonOutput
+
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+// The mod itself is built by mod.gradle, once for every folder in versions. Here is what all of them share.
+
+// The renderer is written in Rust. The jar has it for the kind of computer that it was built on, with the names that
+// LibraryFile looks for. The tests don't need the jar; tools/play.py builds the renderer by itself.
+def system = System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows') ? 'windows' : 'linux'
+def processor = System.getProperty('os.arch') == 'aarch64' ? 'aarch64' : 'x86_64'
+ext.platform = "${system}-${processor}".toString()
+def libraryName = system == 'windows' ? 'potent_client_renderer.dll' : 'libpotent_client_renderer.so'
+def buildRenderer = tasks.register('buildRenderer', Exec) {
+	def installed = new File(System.getProperty('user.home'), '.cargo/bin/cargo')
+	workingDir = layout.projectDirectory.dir('..')
+	commandLine installed.canExecute() ? installed.path : 'cargo', 'build', '--quiet', '--release', '--package', 'potent-renderer-ffi'
+}
+// LibraryFile.Facts
+ext.noteFacts = { File file ->
+	def library = file.bytes
+	def checksum = java.security.MessageDigest.getInstance('SHA-256').digest(library).encodeHex()
+	def quick = new java.util.zip.CRC32()
+	quick.update(library)
+	new File(file.parentFile, "${file.name}.txt").text = "${checksum} ${Long.toHexString(quick.value)} ${library.length}\n"
+}
+def noteFacts = ext.noteFacts
+def packRenderer = tasks.register('packRenderer', Sync) {
+	dependsOn buildRenderer
+	from layout.projectDirectory.file("../target/release/${libraryName}")
+	into layout.buildDirectory.dir('renderer')
+	doLast {
+		noteFacts(new File(destinationDir, libraryName))
+	}
+}
+
+evaluationDependsOnChildren()
+
+// What the launcher carries: the mod for each Minecraft version, and a note about them that launcher/core/build.rs reads.
+tasks.register('bundle', Sync) {
+	group = 'build'
+	description = 'Builds the mod for the launcher.'
+	into layout.buildDirectory.dir('bundle')
+	def mods = subprojects.findAll { !it.hasProperty('same_jar_as') }.collect { mod ->
+		def jar = mod.tasks.named(mod.ext.finishedJar)
+		from jar
+		[version: mod.version.toString(), minecraft: mod.ext.runsOn, fabric_loader: loader_version, file: "potent-client-${mod.version}.jar".toString()]
+	}
+	// Always written again: its date tells build.rs whether the mod has changed since.
+	outputs.upToDateWhen { false }
+	doLast {
+		def notes = mods.collect { it + [bytes: new File(destinationDir, it.file).length()] }
+		new File(destinationDir, 'client-mod.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(notes)) + '\n'
+	}
+}

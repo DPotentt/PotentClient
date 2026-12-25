@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "stranger",
+	"version": "1",
+	"name": "A stranger",
+	"description": "Changes the same code of the game as Potent Client does. Only for tools/play.py, to see that both get along.",
+	"environment": "client",
+	"mixins": [
+		"stranger.mixins.json"
+	],
+	"depends": {
+		"minecraft": "*"
+	}
+}

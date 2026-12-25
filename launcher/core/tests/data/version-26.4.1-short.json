@@ -1,0 +1,341 @@
+{
+ "arguments": {
+  "default-user-jvm": [
+   {
+    "value": [
+     "-XX:ErgoHeapSizeLimit=4G",
+     "-XX:MaxRAMPercentage=25",
+     "-XX:+UseCompactObjectHeaders",
+     "-XX:+AlwaysPreTouch",
+     "-XX:+UseStringDeduplication"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "os": {
+       "name": "osx"
+      }
+     },
+     {
+      "action": "allow",
+      "os": {
+       "name": "linux"
+      }
+     },
+     {
+      "action": "allow",
+      "os": {
+       "name": "windows",
+       "versionRange": {
+        "min": "10.0.17134"
+       }
+      }
+     }
+    ],
+    "value": [
+     "-XX:+UseZGC"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "os": {
+       "name": "windows",
+       "versionRange": {
+        "max": "10.0.17134"
+       }
+      }
+     }
+    ],
+    "value": [
+     "-XX:+UnlockExperimentalVMOptions",
+     "-XX:+UseG1GC",
+     "-XX:G1NewSizePercent=20",
+     "-XX:G1ReservePercent=20",
+     "-XX:MaxGCPauseMillis=50",
+     "-XX:G1HeapRegionSize=32M"
+    ]
+   }
+  ],
+  "game": [
+   "--username",
+   "${auth_player_name}",
+   "--version",
+   "${version_name}",
+   "--gameDir",
+   "${game_directory}",
+   "--assetsDir",
+   "${assets_root}",
+   "--assetIndex",
+   "${assets_index_name}",
+   "--uuid",
+   "${auth_uuid}",
+   "--accessToken",
+   "${auth_access_token}",
+   "--clientId",
+   "${clientid}",
+   "--xuid",
+   "${auth_xuid}",
+   "--versionType",
+   "${version_type}",
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "is_demo_user": true
+      }
+     }
+    ],
+    "value": "--demo"
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "has_custom_resolution": true
+      }
+     }
+    ],
+    "value": [
+     "--width",
+     "${resolution_width}",
+     "--height",
+     "${resolution_height}"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "has_quick_plays_support": true
+      }
+     }
+    ],
+    "value": [
+     "--quickPlayPath",
+     "${quickPlayPath}"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "is_quick_play_singleplayer": true
+      }
+     }
+    ],
+    "value": [
+     "--quickPlaySingleplayer",
+     "${quickPlaySingleplayer}"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "is_quick_play_multiplayer": true
+      }
+     }
+    ],
+    "value": [
+     "--quickPlayMultiplayer",
+     "${quickPlayMultiplayer}"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "features": {
+       "is_quick_play_realms": true
+      }
+     }
+    ],
+    "value": [
+     "--quickPlayRealms",
+     "${quickPlayRealms}"
+    ]
+   }
+  ],
+  "jvm": [
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "os": {
+       "name": "osx"
+      }
+     }
+    ],
+    "value": [
+     "-XstartOnFirstThread"
+    ]
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "os": {
+       "name": "windows"
+      }
+     }
+    ],
+    "value": "-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump"
+   },
+   {
+    "rules": [
+     {
+      "action": "allow",
+      "os": {
+       "arch": "x86"
+      }
+     }
+    ],
+    "value": [
+     "-Xss1M",
+     "-XX:+UnlockDiagnosticVMOptions",
+     "-XX:-UseBASE64Intrinsics"
+    ]
+   },
+   "-XX:StackShadowPages=32",
+   "--enable-native-access=ALL-UNNAMED",
+   "--add-exports",
+   "java.base/jdk.internal.misc=ALL-UNNAMED",
+   "-Djava.library.path=${natives_directory}/java",
+   "-Djna.tmpdir=${natives_directory}/jna",
+   "-Dorg.lwjgl.system.SharedLibraryExtractPath=${natives_directory}/lwjgl",
+   "-Dio.netty.native.workdir=${natives_directory}/netty",
+   "-Dminecraft.launcher.brand=${launcher_name}",
+   "-Dminecraft.launcher.version=${launcher_version}",
+   "-cp",
+   "${classpath}"
+  ]
+ },
+ "assetIndex": {
+  "id": "36",
+  "sha1": "0ce67b61b37acccf33b9851b92095c2b8343f9a9",
+  "size": 626816,
+  "totalSize": 485393412,
+  "url": "https://piston-meta.mojang.com/v1/packages/0ce67b61b37acccf33b9851b92095c2b8343f9a9/36.json"
+ },
+ "assets": "36",
+ "complianceLevel": 1,
+ "downloads": {
+  "client": {
+   "sha1": "c51ee711a01fe08367403248f57ab6be85b372ac",
+   "size": 42629497,
+   "url": "https://piston-data.mojang.com/v1/objects/c51ee711a01fe08367403248f57ab6be85b372ac/client.jar"
+  }
+ },
+ "id": "26.4.1",
+ "javaVersion": {
+  "component": "java-runtime-epsilon",
+  "majorVersion": 25
+ },
+ "libraries": [
+  {
+   "downloads": {
+    "artifact": {
+     "path": "org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar",
+     "sha1": "bf4235b75bf1925989f832cd6953d001aff8dd86",
+     "size": 1258859,
+     "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar"
+    }
+   },
+   "name": "org.lwjgl:lwjgl:3.4.3-mojang"
+  },
+  {
+   "downloads": {
+    "artifact": {
+     "path": "org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-linux.jar",
+     "sha1": "28cef22431ab22292e5551b9adb2d06f2303c3cc",
+     "size": 139879,
+     "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-linux.jar"
+    }
+   },
+   "name": "org.lwjgl:lwjgl:3.4.3-mojang:natives-linux",
+   "rules": [
+    {
+     "action": "allow",
+     "os": {
+      "name": "linux"
+     }
+    }
+   ]
+  },
+  {
+   "downloads": {
+    "artifact": {
+     "path": "org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-macos-arm64.jar",
+     "sha1": "6c8480f04cc916913bee8527a884cd21859d72b2",
+     "size": 54880,
+     "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-macos-arm64.jar"
+    }
+   },
+   "name": "org.lwjgl:lwjgl:3.4.3-mojang:natives-macos-arm64",
+   "rules": [
+    {
+     "action": "allow",
+     "os": {
+      "name": "osx"
+     }
+    }
+   ]
+  },
+  {
+   "downloads": {
+    "artifact": {
+     "path": "org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-windows.jar",
+     "sha1": "99d0a208497392d540ad48cc8ec456b056203be0",
+     "size": 189218,
+     "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang-natives-windows.jar"
+    }
+   },
+   "name": "org.lwjgl:lwjgl:3.4.3-mojang:natives-windows",
+   "rules": [
+    {
+     "action": "allow",
+     "os": {
+      "name": "windows"
+     }
+    }
+   ]
+  },
+  {
+   "downloads": {
+    "artifact": {
+     "path": "org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar",
+     "sha1": "7fea9d92ba67e9b3c8f03515fb202b86a1fe44f6",
+     "size": 70255,
+     "url": "https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.20/slf4j-api-2.0.20.jar"
+    }
+   },
+   "name": "org.slf4j:slf4j-api:2.0.20"
+  }
+ ],
+ "logging": {
+  "client": {
+   "argument": "-Dlog4j.configurationFile=${path}",
+   "file": {
+    "id": "client-1.21.2.xml",
+    "sha1": "39384bd14c0606d812afec88d8aff595b2587dd9",
+    "size": 1073,
+    "url": "https://piston-data.mojang.com/v1/objects/39384bd14c0606d812afec88d8aff595b2587dd9/client-1.21.2.xml"
+   },
+   "type": "log4j2-xml"
+  }
+ },
+ "mainClass": "net.minecraft.client.main.Main",
+ "minimumLauncherVersion": 21,
+ "releaseTime": "2026-12-17T14:36:40+00:00",
+ "time": "2026-12-17T14:36:40+00:00",
+ "type": "release"
+}

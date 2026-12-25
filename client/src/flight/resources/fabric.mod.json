@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "potent-client-flight",
+	"version": "1",
+	"name": "Potent Client benchmark",
+	"description": "Flies through a world and measures the frames. Only for benchmarks/flight.py.",
+	"environment": "client",
+	"mixins": [
+		"potent-client-flight.mixins.json"
+	],
+	"depends": {
+		"minecraft": "*"
+	}
+}

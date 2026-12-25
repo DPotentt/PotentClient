@@ -1,0 +1,20 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+}
+
+rootProject.name = 'potent-client'
+
+// One project for every Minecraft version. All of them are built by mod.gradle, from the same source.
+new File(rootDir, 'versions').listFiles().findAll { new File(it, 'gradle.properties').file }.sort().each { folder ->
+	def name = "mc${folder.name}"
+	include name
+	project(":${name}").projectDir = folder
+	project(":${name}").buildFileName = '../../mod.gradle'
+}

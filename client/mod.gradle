@@ -1,0 +1,280 @@
+import groovy.json.JsonOutput
+
+// Builds the mod for one Minecraft version: the one that the project's folder in versions is named after.
+def minecraft_version = projectDir.name
+// Some versions differ so little that they run with the jar of another one.
+def baseVersion = findProperty('same_jar_as') ?: minecraft_version
+def order = { a, b -> [a, b].collect { it.tokenize('.')*.toInteger() }.with { x, y ->
+	(0..<Math.max(x.size(), y.size())).findResult { ((x[it] ?: 0) <=> (y[it] ?: 0)) ?: null } ?: 0 } }
+def folders = projectDir.parentFile.listFiles().findAll { new File(it, 'gradle.properties').file }
+def newest = folders*.name.max(order)
+def sameJar = folders.findAll { folder ->
+	def values = new Properties()
+	new File(folder, 'gradle.properties').withInputStream { values.load(it) }
+	(values.same_jar_as ?: folder.name) == baseVersion
+}*.name.sort(order)
+// Until 1.21.11, the game's code was obfuscated, and mods have to be translated before they fit to it.
+def obfuscated = order(minecraft_version, '26.1') < 0
+def common = rootDir.toPath().resolve('src').toFile()
+
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+// The launcher and the mod are released together, so they share one version number.
+def cargo = providers.fileContents(rootProject.layout.projectDirectory.file('../Cargo.toml')).asText.get()
+def release = (cargo =~ /(?m)^version = "([^"]+)"/)[0][1]
+version = "${release}+${baseVersion}"
+ext.runsOn = sameJar
+ext.finishedJar = obfuscated ? 'remapJar' : 'jar'
+base.archivesName = 'potent-client'
+
+def adapted = { String part ->
+	def name = 'adapt' + part.split('[/-]').collect { it.capitalize() }.join('')
+	tasks.names.contains(name) ? tasks.named(name) : tasks.register(name, AdaptSources) {
+		minecraft = baseVersion
+		it.newest = newest
+		it.part = part
+		sources = common
+		renames = new File(common, 'renames.txt')
+		output = layout.buildDirectory.dir("adapted/${part}")
+	}
+}
+
+loom {
+	accessWidenerPath = AdaptSources.now(new File(common, 'main/resources/potent-client.classtweaker'), new File(common, 'renames.txt'), baseVersion, newest,
+			layout.buildDirectory.file('potent-client.classtweaker').get().asFile)
+	mods {
+		'potent-client' {
+			sourceSet sourceSets.main
+		}
+	}
+
+	// Development runs have no account, so they only get Mojang's free demo.
+	runs.configureEach {
+		programArguments.add('--demo')
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'potent-client-gametest'
+		enableGameTests = false
+		enableClientGameTests = true
+		username = 'Player'
+		// RestartTest runs twice in the same folder.
+		clearRunDirectory = !project.hasProperty('keep')
+	}
+}
+
+// The game tests play the launcher's part, so the game starts with a launch file here as well.
+def launcherFolder = layout.buildDirectory.dir('launcher')
+def modVersion = project.version.toString()
+def writeLaunchFile = tasks.register('writeLaunchFile', Sync) {
+	from(new File(common, 'test/resources/launch.json')) {
+		filter { line -> line.replaceAll(/"mod_version": "[^"]*"/, "\"mod_version\": \"${modVersion}\"") }
+	}
+	from rootProject.file('../shared/media/title-screen.m1v')
+	into launcherFolder
+	inputs.property 'version', modVersion
+	outputs.upToDateWhen { false }
+}
+loom.runs.named('clientGameTest') {
+	property 'potent.launch', launcherFolder.get().file('launch.json').asFile.absolutePath
+	// The tests have no account, so they leave Mojang's Realms servers alone and ask this computer, where nobody answers.
+	property 'realms.environment', 'LOCAL'
+	// No music on the developer's speakers.
+	environmentVariable 'ALSOFT_DRIVERS', 'null'
+	// -Plook=kit only takes pictures of some screens (see the test Look), to judge a design quickly.
+	property 'potent.look', findProperty('look') ?: ''
+	// -Ptests=HudTest,MenuTest runs only some of the tests.
+	property 'potent.tests', findProperty('tests') ?: ''
+}
+tasks.named('runClientGameTest') {
+	dependsOn writeLaunchFile
+}
+
+// Two small mods: one for benchmarks/flight.py, which flies through a world and notes down how long the frames take, and one for
+// tools/play.py that changes the same code of the game as we do, as other people's mods might.
+sourceSets {
+	flight {
+		compileClasspath += main.compileClasspath + main.output
+	}
+	stranger {
+		compileClasspath += main.compileClasspath
+	}
+}
+// All of Fabric API in one file, as players have it. Only tools/play.py uses it, for the games with "api+".
+configurations {
+	completeFabricApi {
+		transitive = false
+	}
+}
+
+// A small mod made of one of our source sets, for a game with Fabric's names.
+def translatedJar = { String name, String part, String folder ->
+	def named = tasks.register("${part}NamedJar", Jar) {
+		from sourceSets[part].output
+		archiveBaseName = part
+		archiveClassifier = 'named'
+		destinationDirectory = layout.buildDirectory.dir('named')
+	}
+	tasks.register(name, net.fabricmc.loom.task.RemapJarTask) {
+		inputFile = named.flatMap { it.archiveFile }
+		classpath.from sourceSets[part].compileClasspath, sourceSets.main.output
+		archiveBaseName = "potent-client-${part}"
+		destinationDirectory = layout.buildDirectory.dir(folder)
+	}
+}
+
+// The game as players have it, for the games with "real+": Mojang's own file, Fabric's names for what is in it, and the mods translated to them.
+// Newer versions don't need this, because nothing gets translated there.
+def realGame = {
+	configurations {
+		realNames {
+			transitive = false
+		}
+		realTestMods
+	}
+	dependencies {
+		realNames "net.fabricmc:intermediary:${minecraft_version}:v2"
+		realTestMods fabricApi.module('fabric-client-gametest-api-v1', fabric_api_version)
+		realTestMods fabricApi.module('fabric-resource-loader-v1', fabric_api_version)
+	}
+	def translated = ['gametest', 'stranger'].collect { translatedJar("${it}RealJar", it, "real-${it}") }
+	def mojangs = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${minecraft_version}/minecraft-client.jar")
+	[game: files(mojangs, configurations.realNames), mods: files(tasks.named('remapJar'), translated, configurations.realTestMods.filter { !it.name.startsWith('fabric-loader') })]
+}
+
+def real = project.hasProperty('real') && obfuscated ? realGame.call() : [game: files(), mods: files()]
+
+// For tools/play.py, which starts several games at once and gives each one a folder of its own.
+tasks.register('gameCommand') {
+	def run = tasks.named('runClientGameTest').get()
+	def file = layout.buildDirectory.file('game-command.json')
+	def fabricApi = project.hasProperty('api') ? configurations.completeFabricApi : files()
+	def command = [java: run.javaLauncher.map { it.executablePath.asFile.path }.orNull, main: run.mainClass.get(), jvm: run.allJvmArgs,
+			args: run.args + run.argumentProviders.collectMany { it.asArguments() as List }]
+	def classpath = run.classpath
+	dependsOn run.taskDependencies
+	inputs.files classpath, fabricApi, real.game, real.mods
+	outputs.upToDateWhen { false }
+	doLast {
+		file.get().asFile.text = JsonOutput.toJson(command + [classpath: classpath.files*.path, fabricApi: fabricApi.files*.path,
+				real: real.collectEntries { name, files -> [name, files.files*.path] }])
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+	}
+	add(obfuscated ? 'modImplementation' : 'implementation', "net.fabricmc:fabric-loader:${loader_version}")
+
+	// Only for the game tests. The mod itself doesn't use Fabric API: its three parts for this mod made the
+	// game load about a second later (benchmarks/results/2026-12-23-game-start.md).
+	['fabric-client-gametest-api-v1', 'fabric-resource-loader-v1'].each { name ->
+		add(obfuscated ? 'modGametestImplementation' : 'gametestImplementation', fabricApi.module(name, fabric_api_version))
+	}
+
+	completeFabricApi "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${junit_version}"
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+	// Every warning about this code is an error. Left out: "processing", and "classfile", which is about
+	// the insides of other people's libraries.
+	options.compilerArgs += ['-Xmaxerrs', '5000', '-Xlint:all', '-Xlint:-processing', '-Xlint:-classfile', '-Werror']
+}
+
+processResources {
+	def values = [version: project.version, loader: loader_version, minecraft: sameJar.collect { "\"${it}\"" }.join(', ')]
+	inputs.properties values
+	filesMatching('fabric.mod.json') {
+		expand values
+	}
+}
+
+// Before 26.2, the game has no compiler that makes its shaders ready for our renderer, so the jar brings the same one that newer versions have.
+// It's Google's shaderc, built by LWJGL. Its licences are in src/licences.
+if (order(baseVersion, '26.2') < 0) {
+	configurations {
+		shaderCompiler {
+			transitive = false
+		}
+	}
+	def windows = rootProject.ext.platform.startsWith('windows')
+	dependencies {
+		shaderCompiler "org.lwjgl:lwjgl-shaderc:${shaderc_version}:natives-${windows ? 'windows' : 'linux'}"
+	}
+	def library = windows ? 'shaderc.dll' : 'libshaderc.so'
+	def noteFacts = rootProject.ext.noteFacts
+	def packShaderCompiler = tasks.register('packShaderCompiler', Sync) {
+		from({ configurations.shaderCompiler.collect { zipTree(it) } }) {
+			include "**/${library}"
+			eachFile { it.path = it.name }
+			includeEmptyDirs = false
+		}
+		into layout.buildDirectory.dir('shader-compiler')
+		doLast {
+			noteFacts(new File(destinationDir, library))
+		}
+	}
+	processResources {
+		from(packShaderCompiler) {
+			into "natives/${rootProject.ext.platform}"
+		}
+		from(new File(common, 'licences/shaderc.txt')) {
+			into 'assets/potent-client/licences'
+		}
+	}
+}
+
+test {
+	useJUnitPlatform()
+	// Some of them read files of this repository.
+	workingDir = rootDir
+	// The source of this version.
+	systemProperty 'potent.source', "versions/${project.name - 'mc'}/build/adapted/main/java"
+}
+
+jar {
+	from(rootProject.tasks.named('packRenderer')) {
+		into "natives/${rootProject.ext.platform}"
+	}
+}
+
+// All of them compile the adapted source, and not what is in the usual places.
+sourceSets.configureEach { set ->
+	java.srcDirs = [adapted("${set.name}/java")]
+	resources.srcDirs = [adapted("${set.name}/resources")]
+}
+// The game tests try everything that the AI in the launcher is told about.
+tasks.named('processGametestResources') {
+	from rootProject.file('../shared/src/modules/pieces.json'), rootProject.file('../shared/src/modules/settings.json'),
+		rootProject.file('../shared/src/modules/example.json')
+}
+tasks.named('validateAccessWidener') { dependsOn adapted('main/resources') }
+if (obfuscated) {
+	translatedJar('flightJar', 'flight', 'flight')
+} else {
+	tasks.register('flightJar', Jar) {
+		from sourceSets.flight.output
+		archiveBaseName = 'potent-client-flight'
+		destinationDirectory = layout.buildDirectory.dir('flight')
+	}
+}
+tasks.register('strangerJar', Jar) {
+	from sourceSets.stranger.output
+	archiveBaseName = 'stranger'
+	destinationDirectory = layout.buildDirectory.dir('stranger')
+}

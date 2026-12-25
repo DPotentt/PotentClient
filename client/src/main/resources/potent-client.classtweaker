@@ -1,0 +1,148 @@
+classTweaker	v1	official
+# The drawing kit adds its own shapes to the picture, clipped like everything else on the screen.
+accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	guiRenderState	Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	scissorStack	Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
+accessible	class	net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
+accessible	field	net/minecraft/client/gui/GuiGraphicsExtractor	deferredTooltip	Ljava/lang/Runnable;
+# The menus press the game's own buttons, and show what the game would show for them.
+accessible	field	net/minecraft/client/gui/components/AbstractWidget	tooltip	Lnet/minecraft/client/gui/components/WidgetTooltipHolder;
+#? if >=26.4
+accessible	field	net/minecraft/client/gui/components/Tooltip	messages	Ljava/util/List;
+#? else
+#- accessible	field	net/minecraft/client/gui/components/Tooltip	message	Lnet/minecraft/network/chat/Component;
+#- extendable	method	net/minecraft/client/gui/components/AbstractWidget	areCoordinatesInRectangle	(DD)Z
+#? end
+#? if >=26.2
+accessible	field	net/minecraft/client/gui/components/FriendsButton	incomingRequestCount	I
+#? end
+#? if >=26.4
+accessible	field	net/minecraft/client/gui/screens/reporting/DraftIconButton	draftTooltip	Lnet/minecraft/client/gui/components/Tooltip;
+accessible	field	net/minecraft/client/gui/screens/reporting/DraftIconButton	isRelevant	Ljava/util/function/Predicate;
+#? end
+accessible	field	net/minecraft/client/gui/components/SplashRenderer	splash	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/screens/TitleScreen	splash	Lnet/minecraft/client/gui/components/SplashRenderer;
+accessible	field	net/minecraft/client/gui/screens/TitleScreen	realmsNotificationsScreen	Lcom/mojang/realmsclient/gui/screens/RealmsNotificationsScreen;
+accessible	field	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen	numberOfPendingInvites	I
+accessible	field	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen	trialAvailable	Z
+accessible	field	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen	hasUnreadNews	Z
+accessible	field	com/mojang/realmsclient/gui/screens/RealmsNotificationsScreen	hasUnseenNotifications	Z
+# The settings let the game build its own pages, and show what is on them.
+accessible	method	net/minecraft/client/gui/screens/Screen	init	()V
+accessible	field	net/minecraft/client/gui/screens/options/OptionsSubScreen	lastScreen	Lnet/minecraft/client/gui/screens/Screen;
+accessible	field	net/minecraft/client/gui/screens/options/OptionsSubScreen	list	Lnet/minecraft/client/gui/components/OptionsList;
+accessible	class	net/minecraft/client/gui/components/OptionsList$AbstractEntry
+accessible	class	net/minecraft/client/gui/components/OptionsList$Entry
+accessible	field	net/minecraft/client/gui/components/OptionsList$Entry	children	Ljava/util/List;
+accessible	class	net/minecraft/client/gui/components/OptionsList$HeaderEntry
+#? if >=26.3
+accessible	field	net/minecraft/client/gui/components/OptionsList$HeaderEntry	widget	Lnet/minecraft/client/gui/components/FocusableTextWidget;
+#? else
+#- accessible	field	net/minecraft/client/gui/components/OptionsList$HeaderEntry	widget	Lnet/minecraft/client/gui/components/StringWidget;
+#? end
+accessible	field	net/minecraft/client/OptionInstance	caption	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/components/AbstractSliderButton	value	D
+accessible	field	net/minecraft/client/gui/components/AbstractSliderButton	canChangeValue	Z
+accessible	method	net/minecraft/client/gui/components/AbstractSliderButton	setValue	(D)V
+accessible	field	net/minecraft/client/gui/components/AbstractCycleButton	name	Lnet/minecraft/network/chat/Component;
+accessible	field	net/minecraft/client/gui/components/AbstractCycleButton	valueStringifier	Ljava/util/function/Function;
+accessible	method	net/minecraft/client/gui/components/AbstractCycleButton	cycleValue	(I)V
+accessible	method	net/minecraft/client/gui/screens/options/UnsupportedGraphicsWarningScreen	<init>	(Lnet/minecraft/network/chat/Component;Ljava/util/List;Lcom/google/common/collect/ImmutableList;)V
+# What is typed into the search field can have letters that only the game's own font knows.
+accessible	field	net/minecraft/client/gui/Font	provider	Lnet/minecraft/client/gui/Font$Provider;
+accessible	method	net/minecraft/client/gui/components/toasts/NowPlayingToast	getCurrentSongName	()Ljava/lang/String;
+accessible	method	net/minecraft/client/gui/components/toasts/NowPlayingToast	getNowPlayingString	(Ljava/lang/String;)Lnet/minecraft/network/chat/Component;
+# The elements of the HUD, and the features.
+accessible	field	net/minecraft/world/food/FoodData	exhaustionLevel	F
+accessible	field	net/minecraft/client/KeyMapping	key	Lcom/mojang/blaze3d/platform/InputConstants$Key;
+accessible	field	net/minecraft/world/entity/Avatar	DATA_PLAYER_MODE_CUSTOMISATION	Lnet/minecraft/network/syncher/EntityDataAccessor;
+# Another account can play without a new start: game/GameAccount.java does again what the game does when it starts.
+accessible	field	net/minecraft/client/User	name	Ljava/lang/String;
+mutable	field	net/minecraft/client/User	name	Ljava/lang/String;
+accessible	field	net/minecraft/client/User	uuid	Ljava/util/UUID;
+mutable	field	net/minecraft/client/User	uuid	Ljava/util/UUID;
+accessible	field	net/minecraft/client/User	accessToken	Ljava/lang/String;
+mutable	field	net/minecraft/client/User	accessToken	Ljava/lang/String;
+accessible	field	net/minecraft/client/User	xuid	Ljava/util/Optional;
+mutable	field	net/minecraft/client/User	xuid	Ljava/util/Optional;
+accessible	field	net/minecraft/client/Minecraft	profileFuture	Ljava/util/concurrent/CompletableFuture;
+mutable	field	net/minecraft/client/Minecraft	profileFuture	Ljava/util/concurrent/CompletableFuture;
+accessible	field	net/minecraft/client/Minecraft	userApiService	Lcom/mojang/authlib/minecraft/UserApiService;
+mutable	field	net/minecraft/client/Minecraft	userApiService	Lcom/mojang/authlib/minecraft/UserApiService;
+accessible	field	net/minecraft/client/Minecraft	userPropertiesFuture	Ljava/util/concurrent/CompletableFuture;
+mutable	field	net/minecraft/client/Minecraft	userPropertiesFuture	Ljava/util/concurrent/CompletableFuture;
+accessible	field	net/minecraft/client/Minecraft	playerSocialManager	Lnet/minecraft/client/gui/screens/social/PlayerSocialManager;
+mutable	field	net/minecraft/client/Minecraft	playerSocialManager	Lnet/minecraft/client/gui/screens/social/PlayerSocialManager;
+#? if >=26.2
+accessible	field	net/minecraft/client/Minecraft	remoteFriendListUpdateHandler	Lnet/minecraft/client/gui/screens/social/RemoteFriendListUpdateHandler;
+mutable	field	net/minecraft/client/Minecraft	remoteFriendListUpdateHandler	Lnet/minecraft/client/gui/screens/social/RemoteFriendListUpdateHandler;
+#? end
+accessible	field	net/minecraft/client/Minecraft	realmsDataFetcher	Lcom/mojang/realmsclient/gui/RealmsDataFetcher;
+mutable	field	net/minecraft/client/Minecraft	realmsDataFetcher	Lcom/mojang/realmsclient/gui/RealmsDataFetcher;
+accessible	field	net/minecraft/client/Minecraft	telemetryManager	Lnet/minecraft/client/telemetry/ClientTelemetryManager;
+mutable	field	net/minecraft/client/Minecraft	telemetryManager	Lnet/minecraft/client/telemetry/ClientTelemetryManager;
+accessible	field	net/minecraft/client/Minecraft	profileKeyPairManager	Lnet/minecraft/client/multiplayer/ProfileKeyPairManager;
+mutable	field	net/minecraft/client/Minecraft	profileKeyPairManager	Lnet/minecraft/client/multiplayer/ProfileKeyPairManager;
+#? if >=26.4
+accessible	field	net/minecraft/client/Minecraft	signalingClient	Lcom/mojang/authlib/services/signaling/MinecraftServicesSignalingService;
+mutable	field	net/minecraft/client/Minecraft	signalingClient	Lcom/mojang/authlib/services/signaling/MinecraftServicesSignalingService;
+#? end
+accessible	field	net/minecraft/client/Minecraft	reportingContext	Lnet/minecraft/client/multiplayer/chat/report/ReportingContext;
+accessible	field	com/mojang/realmsclient/client/RealmsClient	realmsClientInstance	Lcom/mojang/realmsclient/client/RealmsClient;
+accessible	field	com/mojang/realmsclient/RealmsAvailability	future	Ljava/util/concurrent/CompletableFuture;
+accessible	field	com/mojang/realmsclient/util/UploadTokenCache	TOKEN_CACHE	Lit/unimi/dsi/fastutil/longs/Long2ObjectMap;
+# Rust makes the sections of the world: terrain/Workspace.java hands over the blocks and the light, terrain/Lessons.java explains blocks.
+accessible	field	net/minecraft/client/renderer/chunk/RenderSectionRegion	sections	[Lnet/minecraft/client/renderer/chunk/SectionCopy;
+accessible	field	net/minecraft/client/renderer/chunk/SectionCopy	section	Lnet/minecraft/world/level/chunk/PalettedContainer;
+accessible	class	net/minecraft/world/level/chunk/PalettedContainer$Data
+accessible	field	net/minecraft/world/level/chunk/PalettedContainer	data	Lnet/minecraft/world/level/chunk/PalettedContainer$Data;
+accessible	field	net/minecraft/world/level/lighting/LevelLightEngine	blockEngine	Lnet/minecraft/world/level/lighting/LightEngine;
+accessible	field	net/minecraft/world/level/lighting/LevelLightEngine	skyEngine	Lnet/minecraft/world/level/lighting/LightEngine;
+accessible	field	net/minecraft/world/level/lighting/LightEngine	storage	Lnet/minecraft/world/level/lighting/LayerLightSectionStorage;
+accessible	field	net/minecraft/world/level/lighting/LayerLightSectionStorage	visibleSectionData	Lnet/minecraft/world/level/lighting/DataLayerStorageMap;
+accessible	class	net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap
+accessible	field	net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap	currentLowestY	I
+accessible	field	net/minecraft/world/level/lighting/SkyLightSectionStorage$SkyDataLayerStorageMap	topSections	Lit/unimi/dsi/fastutil/longs/Long2IntOpenHashMap;
+accessible	field	net/minecraft/world/level/chunk/DataLayer	data	[B
+accessible	field	net/minecraft/world/level/chunk/DataLayer	defaultValue	I
+accessible	field	net/minecraft/client/renderer/chunk/VisibilitySet	data	Ljava/util/BitSet;
+accessible	field	net/minecraft/client/renderer/block/dispatch/SingleVariant	model	Lnet/minecraft/client/renderer/block/dispatch/BlockStateModelPart;
+accessible	field	net/minecraft/client/renderer/block/dispatch/WeightedVariants	list	Lnet/minecraft/util/random/WeightedList;
+accessible	class	net/minecraft/client/renderer/block/dispatch/multipart/MultiPartModel$SharedBakedState
+accessible	field	net/minecraft/client/renderer/block/dispatch/multipart/MultiPartModel	shared	Lnet/minecraft/client/renderer/block/dispatch/multipart/MultiPartModel$SharedBakedState;
+accessible	field	net/minecraft/client/renderer/block/dispatch/multipart/MultiPartModel	blockState	Lnet/minecraft/world/level/block/state/BlockState;
+accessible	method	net/minecraft/client/renderer/block/FluidRenderer	isFaceOccludedByState	(Lnet/minecraft/core/Direction;FLnet/minecraft/world/level/block/state/BlockState;)Z
+accessible	method	net/minecraft/world/level/block/state/BlockBehaviour	getMaxHorizontalOffset	()F
+accessible	method	net/minecraft/world/level/block/state/BlockBehaviour	getMaxVerticalOffset	()F
+#? if <=1.21.11
+#- accessible	field	net/minecraft/client/renderer/block/BlockModelShaper	modelByStateCache	Ljava/util/Map;
+#- accessible	field	net/minecraft/client/renderer/block/BlockRenderDispatcher	liquidBlockRenderer	Lnet/minecraft/client/renderer/block/LiquidBlockRenderer;
+#- accessible	field	net/minecraft/client/renderer/block/LiquidBlockRenderer	lavaStill	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#- accessible	field	net/minecraft/client/renderer/block/LiquidBlockRenderer	lavaFlowing	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#- accessible	field	net/minecraft/client/renderer/block/LiquidBlockRenderer	waterStill	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#- accessible	field	net/minecraft/client/renderer/block/LiquidBlockRenderer	waterFlowing	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#- accessible	field	net/minecraft/client/renderer/block/LiquidBlockRenderer	waterOverlay	Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;
+#- accessible	field	net/minecraft/client/renderer/ItemBlockRenderTypes	cutoutLeaves	Z
+#- accessible	field	net/minecraft/client/color/block/BlockColors	blockColors	Lnet/minecraft/core/IdMapper;
+#- accessible	field	net/minecraft/client/gui/screens/options/OptionsScreen	lastScreen	Lnet/minecraft/client/gui/screens/Screen;
+#? end
+accessible	field	net/minecraft/util/Mth	SIN	[F
+accessible	field	net/minecraft/util/Mth	ASIN_TAB	[D
+accessible	field	net/minecraft/util/Mth	COS_TAB	[D
+# The graphics card leaves out what is hidden: terrain/HiddenSections.java tells our renderer what the game has put into its lists.
+#? if >=26.3
+accessible	field	net/minecraft/client/renderer/chunk/ChunkSectionsToRender	terrainTransformUBO	Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;
+accessible	field	net/minecraft/client/renderer/chunk/ChunkSectionsToRender$DrawIndirect	drawGroupsPerLayer	Ljava/util/EnumMap;
+accessible	field	net/minecraft/client/renderer/chunk/ChunkSectionsToRender$DrawIndirect	chunkSectionInfos	Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;
+#? end
+# The lists of what is drawn are copied together: terrain/DrawLists.java.
+#? if >=26.1
+accessible	class	net/minecraft/client/renderer/chunk/SectionRenderDispatcher$SectionUberBuffers
+#? end
+#? if >=26.3
+accessible	field	net/minecraft/client/renderer/DynamicGpuData	chunkSections	Lnet/minecraft/client/renderer/DynamicGpuDataStorage;
+accessible	field	net/minecraft/client/renderer/DynamicGpuData	chunkSectionsCommandBuffer	Lnet/minecraft/client/renderer/DynamicGpuDataStorageMapped;
+#? else
+#- accessible	field	net/minecraft/client/renderer/DynamicUniforms	chunkSections	Lnet/minecraft/client/renderer/DynamicUniformStorage;
+#? end
+# Pictures of particles without their colours are made before the game uses them (see features/GreyParticles).
+accessible	field	net/minecraft/client/renderer/texture/SpriteContents	originalImage	Lcom/mojang/blaze3d/platform/NativeImage;

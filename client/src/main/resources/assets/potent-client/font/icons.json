@@ -1,0 +1,85 @@
+{
+	"providers": [
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE000"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_purple.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE001"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_blue.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE002"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_green.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE003"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_pink.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE004"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_orange.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE005"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_red.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE006"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_gold.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE007"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "potent-client:font/flask_diamond.png",
+			"height": 9,
+			"ascent": 8,
+			"chars": [
+				"\uE008"
+			]
+		}
+	]
+}

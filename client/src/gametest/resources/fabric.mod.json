@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "potent-client-gametest",
+	"version": "1",
+	"name": "Potent Client game tests",
+	"environment": "client",
+	"entrypoints": {
+		"preLaunch": [
+			"io.github.dpotentt.potentclient.gametest.MixinCheck"
+		],
+		"fabric-client-gametest": [
+			"io.github.dpotentt.potentclient.gametest.Look",
+			"io.github.dpotentt.potentclient.gametest.SizesTest",
+			"io.github.dpotentt.potentclient.gametest.MenuTest",
+			"io.github.dpotentt.potentclient.gametest.HubTest",
+			"io.github.dpotentt.potentclient.gametest.PagesTest",
+			"io.github.dpotentt.potentclient.gametest.LauncherTest",
+			"io.github.dpotentt.potentclient.gametest.ModulesTest",
+			"io.github.dpotentt.potentclient.gametest.HudTest",
+			"io.github.dpotentt.potentclient.gametest.FeaturesTest",
+			"io.github.dpotentt.potentclient.gametest.ParticlesTest",
+			"io.github.dpotentt.potentclient.gametest.FriendsTest",
+			//? if >=26.4
+			"io.github.dpotentt.potentclient.gametest.SitePictures",
+			//? end
+			"io.github.dpotentt.potentclient.gametest.AccountsTest",
+			"io.github.dpotentt.potentclient.gametest.PlusTest",
+			"io.github.dpotentt.potentclient.gametest.RestartTest",
+			"io.github.dpotentt.potentclient.gametest.TerrainTest",
+			"io.github.dpotentt.potentclient.gametest.ListsTest",
+			//? if >=26.2
+			"io.github.dpotentt.potentclient.gametest.FrameCost",
+			//? end
+			"io.github.dpotentt.potentclient.gametest.Scenes"
+		]
+	},
+	"mixins": [
+		"potent-client-gametest.mixins.json"
+	],
+	"depends": {
+		"potent-client": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

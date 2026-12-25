@@ -1,0 +1,31 @@
+{
+	"required": true,
+	"package": "io.github.dpotentt.potentclient.mixin.world",
+	"plugin": "io.github.dpotentt.potentclient.WorldMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		//? if >=26.3
+		"ChunkSectionsToRenderMixin",
+		//? end
+		"CompiledSectionMeshMixin",
+		//? if >=26.3
+		"DynamicGpuDataStorageMappedMixin",
+		"DynamicGpuDataStorageNonMappedMixin",
+		//? else
+		//- "DynamicUniformStorageMixin",
+		//? end
+		"LevelRendererMixin",
+		"ProjectionMatrixBufferMixin",
+		//? if >=26.4
+		"SkyRendererMixin",
+		//? end
+		//? if >=26.1
+		"SectionRenderDispatcherMixin",
+		"UberGpuBufferMixin",
+		//? end
+		"SectionCompilerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

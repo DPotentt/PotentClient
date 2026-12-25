@@ -1,0 +1,401 @@
+/* Manrope, like in our menus in the game. SIL Open Font Licence, THIRD_PARTY.md. Other scripts come from the system. */
+@font-face {
+  font-family: Manrope;
+  font-weight: 300;
+  font-display: block;
+  src: url('./assets/manrope-light.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Manrope;
+  font-weight: 500;
+  font-display: block;
+  src: url('./assets/manrope-medium.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Manrope;
+  font-weight: 700;
+  font-display: block;
+  src: url('./assets/manrope-bold.woff2') format('woff2');
+}
+
+:root {
+  /* The End at night: nearly black, with purple in it. The pictures are from tools/art/make.py. */
+  --bg: #0e0a1a;
+  --surface: #1a1429;
+  --surface-2: #231b37;
+  --surface-3: #34294e;
+  --border: #30264a;
+  --border-strong: #4b3b70;
+  --text: #f6f4fb;
+  --muted: #bdb3d1;
+  --faint: #9b90b4;
+  --accent: #a855f7;
+  --accent-strong: #9333ea;
+  --accent-bright: #cfaeff;
+  --accent-soft: rgba(168, 85, 247, 0.15);
+  /* What is pressed or switched on. Flat, like everything here: no gradients and no glow. */
+  --fill: #7f35e6;
+  --fill-hover: #9650f5;
+  --warn: #f5b841;
+  --warn-soft: rgba(245, 184, 65, 0.12);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --radius-lg: 14px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Generic families only on Linux: the desktop's own fonts, found with one fontconfig lookup each.
+     A list of named fonts made WebKitGTK search every installed font for each missing name and each
+     text style, which cost about 0.8 s of startup on the development machine (DEVLOG, 2026-12-21). */
+  --font: Manrope, sans-serif;
+  --mono: monospace;
+  color-scheme: dark;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Windows (WebView2, where font lookups are cheap): the system interface fonts. Set in main.ts. */
+:root[data-platform='windows'] {
+  --font: Manrope, 'Segoe UI', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  font-weight: 500;
+}
+
+#app {
+  height: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+b,
+strong {
+  font-weight: 700;
+}
+
+a {
+  color: var(--accent-bright);
+}
+
+::selection {
+  background: rgba(168, 85, 247, 0.45);
+  color: #fff;
+}
+
+/* Thin scrollbars that match the theme. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(168, 85, 247, 0.45);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.2s,
+    transform 0.15s var(--ease);
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button.primary {
+  background: var(--fill);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+
+button.primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--fill-hover);
+}
+
+button.primary:disabled {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+button.ghost:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+input[type='text'],
+input[type='number'],
+select,
+textarea {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input[type='text']:hover,
+input[type='number']:hover,
+select:hover,
+textarea:hover {
+  border-color: rgba(168, 85, 247, 0.45);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--danger) !important;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge.ok {
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+.badge.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge.bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.note {
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.note.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.note.bad {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented button {
+  border: none;
+  background: transparent;
+  padding: 5px 12px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.segmented button.active {
+  background: var(--accent-soft);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(168, 85, 247, 0.5);
+}
+
+.page {
+  height: 100%;
+  overflow: hidden auto;
+  padding: 14px 32px 36px;
+}
+
+.page-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-title {
+  font: 700 32px/1.15 var(--font);
+  letter-spacing: -0.025em;
+}
+
+.page-title:has(b) {
+  font-weight: 300;
+}
+
+/* Motion is decoration only: everything still works with it off. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 18px;
+  font-size: 13.5px;
+}
+
+.kv dt {
+  color: var(--muted);
+}
+
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A choice from a list, in the launcher's look. The list itself has to be opaque. */
+select {
+  appearance: none;
+  padding-right: 34px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3adc2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5 12 15l5.5-5.5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 10px center !important;
+  background-size: 16px !important;
+}
+
+option,
+optgroup {
+  background: #1a1429;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--surface-3);
+}
+
+.chip.main {
+  background: var(--fill);
+  box-shadow: none;
+}
+
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -1,0 +1,18 @@
+[package]
+name = "potent-renderer-ffi"
+description = "The library through which the client mod uses Potent Client's renderer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "potent_client_renderer"
+crate-type = ["cdylib"]
+
+[dependencies]
+log.workspace = true
+mimalloc.workspace = true
+potent-renderer.workspace = true
+potent-terrain.workspace = true
+wgpu.workspace = true

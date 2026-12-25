@@ -1,0 +1,63 @@
+[package]
+name = "potent-launcher-core"
+description = "Potent Client launcher logic: accounts, versions, installing and starting the game, settings, system detection"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+# Developer builds only: lets the launcher start Minecraft's own free demo when nobody is signed in,
+# so installing and launching can be tested before Mojang approves sign-in. Never on in a release.
+demo = []
+# Tests and the browser preview only: lets the core talk to stand-in servers on this computer. The
+# desktop app refuses to compile a release build with it.
+test-servers = []
+
+[dependencies]
+potent-shared.workspace = true
+ash.workspace = true
+base64.workspace = true
+dirs.workspace = true
+getrandom.workspace = true
+keyring.workspace = true
+minisign-verify.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha1_smol.workspace = true
+sha2.workspace = true
+sysinfo.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+trash.workspace = true
+zip.workspace = true
+
+# build.rs puts the client mod into the launcher.
+[build-dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading"] }
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+potent-fake-services.workspace = true
+axum.workspace = true
+rusqlite.workspace = true
+potent-release.workspace = true
+# Turns on `test-servers` for this crate's own tests.
+potent-launcher-core = { path = ".", features = ["test-servers"] }
+tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing-subscriber.workspace = true
+
+# Prints the GPU report as JSON. The launcher runs the same probe in a child process.
+[[bin]]
+name = "potent-gpu-probe"
+path = "src/bin/gpu_probe.rs"

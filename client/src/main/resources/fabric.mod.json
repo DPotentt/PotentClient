@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "potent-client",
+	"version": "${version}",
+	"name": "Potent Client",
+	"description": "The in-game part of Potent Client: its menus, its settings and its HUD.",
+	"icon": "assets/potent-client/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.dpotentt.potentclient.PotentClient"
+		]
+	},
+	"accessWidener": "potent-client.classtweaker",
+	"mixins": [
+		"potent-client.mixins.json",
+		"potent-client.world.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=${loader}",
+		"minecraft": [${minecraft}],
+		"java": ">=25"
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"required": true,
+	"package": "io.github.dpotentt.potentclient.gametest.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AtlasManagerMixin",
+		"CampfireBlockMixin",
+		"ClockMixin",
+		//? if >=26.4
+		"DemoTimeMixin",
+		//? end
+		//? if <=26.2
+		//- "DynamicUniformsMixin",
+		//- "GLXMixin",
+		//- "IntegratedServerMixin",
+		//- "KeyboardHandlerAccessor",
+		//? end
+		//? if <=1.21.11
+		//- "LevelRendererAccessor",
+		//? end
+		"LightmapMixin",
+		//? if >=26.3
+		"PipelineRecorderMixin",
+		//? end
+		//? if <=26.2
+		//- "WindowMixin",
+		//? end
+		//? if >=26.1
+		"UberGpuBufferMixin",
+		//? end
+		"RandomSupportMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

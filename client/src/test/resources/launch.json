@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "launcher_version": "0.1.0",
+  "mod_version": "0.1.0+26.4.1",
+  "settings": {
+    "preset": "custom",
+    "fps_limit": 144,
+    "vsync": true,
+    "fullscreen": false,
+    "graphics": "vulkan",
+    "memory_mb": 4096
+  },
+  "accounts": {
+    "port": 40123,
+    "password": "0f1e2d3c"
+  }
+}
