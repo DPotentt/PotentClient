@@ -42,7 +42,7 @@ jobs:
       matrix:
         include:
           - { system: ubuntu-24.04, name: linux, bundle: deb }
-          - { system: windows-latest, name: windows, bundle: nsis }
+          - { system: windows-latest, name: windows, bundle: msi }
     runs-on: ${{ matrix.system }}
     timeout-minutes: 90
     steps:
@@ -69,5 +69,5 @@ jobs:
           name: potent-client-${{ matrix.name }}
           path: |
             target/release/bundle/deb/*.deb
-            target/release/bundle/nsis/*.exe
+            target/release/bundle/msi/*.msi
           if-no-files-found: error

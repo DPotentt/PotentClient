@@ -321,7 +321,7 @@ export interface NewVersion {
   version: string;
   notes: string;
   size_bytes: number;
-  package: 'portable' | 'deb' | 'setup';
+  package: 'portable' | 'deb' | 'msi';
 }
 
 export interface Licences {

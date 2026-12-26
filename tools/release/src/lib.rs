@@ -26,7 +26,7 @@ pub fn unlock(secret: &str, password: &str) -> Result<SecretKey, Failure> {
 pub fn package_of(file: &str) -> Option<&'static str> {
     match file {
         _ if file.ends_with(".deb") => Some("linux-x86_64-deb"),
-        _ if file.ends_with(".exe") => Some("windows-x86_64-setup"),
+        _ if file.ends_with(".msi") => Some("windows-x86_64-msi"),
         _ if !file.contains('.') => Some("linux-x86_64-portable"),
         _ => None,
     }
@@ -38,7 +38,7 @@ pub fn describe(version: &str, notes: &str, address: &str, files: &[&Path]) -> R
     for file in files {
         let name = file.file_name().and_then(|name| name.to_str()).ok_or("a file without a name")?;
         let package =
-            package_of(name).ok_or_else(|| format!("{name} is neither a .deb, an .exe nor the bare program"))?;
+            package_of(name).ok_or_else(|| format!("{name} is neither a .deb, an .msi nor the bare program"))?;
         let bytes = std::fs::read(file).map_err(|e| format!("{}: {e}", file.display()))?;
         let url = format!("{}/{}", address.trim_end_matches('/'), name.replace(' ', "%20"));
         let described = ReleaseFile { url, size: bytes.len() as u64, sha256: hex(&Sha256::digest(&bytes)) };

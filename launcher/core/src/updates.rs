@@ -64,15 +64,15 @@ pub enum Package {
     Portable,
     /// A package of Debian, Ubuntu or Linux Mint. The system asks for the password.
     Deb,
-    /// Installed by the installer for Windows.
-    Setup,
+    /// A package for the installer that is in Windows. Up to 0.3.0, it was a program of its own (`setup`).
+    Msi,
 }
 
 impl Package {
     /// `None` if there is no way to replace it.
     fn of(program: &Path) -> Option<Self> {
         if cfg!(windows) {
-            return Some(Self::Setup);
+            return Some(Self::Msi);
         }
         if program.starts_with("/usr") {
             return Path::new("/var/lib/dpkg/info/potent-client.list").exists().then_some(Self::Deb);
@@ -84,7 +84,7 @@ impl Package {
         let kind = match self {
             Self::Portable => "portable",
             Self::Deb => "deb",
-            Self::Setup => "setup",
+            Self::Msi => "msi",
         };
         format!("{}-{}-{kind}", std::env::consts::OS, std::env::consts::ARCH)
     }
@@ -93,7 +93,7 @@ impl Package {
         match self {
             Self::Portable => "potent-client",
             Self::Deb => "potent-client.deb",
-            Self::Setup => "potent-client-setup.exe",
+            Self::Msi => "potent-client.msi",
         }
     }
 }
@@ -301,9 +301,16 @@ fn put_in_place(package: Package, file: &Path, program: &Path) -> Result<Next> {
                 }
             }
         }
-        Package::Setup => {
-            // Only a bar with its progress, as an update, and start the launcher afterwards.
-            std::process::Command::new(file).args(["/P", "/UPDATE", "/R"]).spawn().map_err(failed)?;
+        Package::Msi => {
+            // Only a bar with its progress, and start the launcher afterwards. It is the one in Windows' own folder, not another
+            // program of that name.
+            let windows = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+            std::process::Command::new(Path::new(&windows).join("System32").join("msiexec.exe"))
+                .arg("/i")
+                .arg(file)
+                .args(["/passive", "/norestart", "AUTOLAUNCHAPP=1"])
+                .spawn()
+                .map_err(failed)?;
             Ok(Next::Close)
         }
     }
